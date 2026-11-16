@@ -1,25 +1,14 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
+import { CartProvider } from '@/context/cart-context'
+import { InventoryProvider } from '@/context/inventory-context'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'VerdeStock — Inventario y tienda natural',
-  description: 'Gestiona el inventario, las ventas y el catálogo de tu negocio de bienestar en Bolivia.',
+  title: { default: 'Distribuidor Independiente Herbalife | Vitalife Nutrición', template: '%s | Vitalife Nutrición' },
+  description: 'Catálogo de nutrición y bienestar para Bolivia, con asesoría personalizada de un Distribuidor Independiente Herbalife.',
   icons: {
-    icon: [
-      {
-        url: '/icon-light-32x32.png',
-        media: '(prefers-color-scheme: light)',
-      },
-      {
-        url: '/icon-dark-32x32.png',
-        media: '(prefers-color-scheme: dark)',
-      },
-      {
-        url: '/icon.svg',
-        type: 'image/svg+xml',
-      },
-    ],
+    icon: [{ url: '/icon.png', type: 'image/png', sizes: '256x256' }],
     apple: '/apple-icon.png',
   },
 }
@@ -40,7 +29,7 @@ export default function RootLayout({
   return (
     <html lang="es">
       <body className="antialiased">
-        {children}
+        <InventoryProvider><CartProvider>{children}</CartProvider></InventoryProvider>
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>
