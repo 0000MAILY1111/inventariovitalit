@@ -105,7 +105,7 @@ function Detail({ product }: { product: ProductDetail }) {
         </div>}
 
         <div className="mt-6 border-t border-[#e6f3ec] pt-5">
-          <div className="flex items-center justify-between"><small className="text-[10px] text-[#6a8777]">Precio Sugerido de Venta al Público:</small><span className="flex items-center gap-1 rounded-full bg-[#e3f6ec] px-2.5 py-1 text-[9px] font-bold text-[#0a5b31]"><ShieldCheck size={11} /> Garantía Vitalife</span></div>
+          <div className="flex items-center justify-between"><small className="text-[10px] text-[#6a8777]">Precio Sugerido de Venta al Público:</small></div>
           <p className="mt-2"><b className="text-4xl font-extrabold tracking-tight text-[#0a5b31]">{product.price !== null ? money(product.price) : 'Consultar precio'}</b>{product.price !== null && <span className="ml-1 text-xs text-[#6a8777]">/unidad</span>}</p>
           <p className="mt-2 text-[10px] italic leading-relaxed text-[#8aa395]">Precio sugerido de venta al público. Los productos están disponibles exclusivamente a través de Distribuidores Independientes certificados.</p>
         </div>

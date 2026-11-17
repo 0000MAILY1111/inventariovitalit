@@ -8,7 +8,6 @@ export const ABOUT = {
   title: 'Impulsando estilos de vida activos y saludables',
   lead: 'Vitalife Nutrición es un distribuidor independiente que te acompaña con fórmulas respaldadas por la ciencia, suplementos botánicos y nutrición de precisión celular, con asesoría personalizada en cada paso.',
   highlights: [
-    { value: '30 días', label: 'de garantía de satisfacción' },
     { value: '24–48 h', label: 'envío a toda Bolivia' },
     { value: '1 a 1', label: 'asesoría personalizada sin costo' },
   ],
@@ -16,7 +15,6 @@ export const ABOUT = {
     { icon: 'flask', title: 'Ciencia respaldada', text: 'Productos desarrollados por un panel global de científicos y nutricionistas comprometidos con los más altos estándares de calidad.' },
     { icon: 'sprout', title: 'De la semilla a la mesa', text: 'Trazabilidad garantizada de cada ingrediente, con el estándar Seed to Feed.' },
     { icon: 'user', title: 'Asesoría personalizada', text: 'Un asesor nutricional certificado te orienta según tus objetivos y tu estilo de vida, sin costo.' },
-    { icon: 'shield', title: 'Garantía Gold Standard', text: 'Si no estás satisfecho, cuentas con 30 días de garantía.' },
   ],
   steps: [
     { title: 'Elige tu objetivo', text: 'Explora el catálogo por categoría: proteínas, energía, bienestar digestivo, cuidado de la piel y más.' },

@@ -132,8 +132,8 @@ export default function TiendaPage() {
       </section>
     </div>
 
-    <section className="mt-10 grid gap-4 rounded-3xl bg-[#f7f7f7] p-5 sm:grid-cols-3">
-      {[{ icon: Sprout, t: 'De la Semilla a la Mesa', s: 'Trazabilidad garantizada de cada ingrediente.' }, { icon: FlaskConical, t: 'Ciencia Respaldada', s: 'Más de 300 científicos y médicos de élite.' }, { icon: ShieldCheck, t: 'Garantía Gold Standard', s: 'Reembolso de 30 días sin cuestionamientos.' }].map(({ icon: Icon, t, s }) =>
+    <section className="mt-10 grid gap-4 rounded-3xl bg-[#f7f7f7] p-5 sm:grid-cols-2">
+      {[{ icon: Sprout, t: 'De la Semilla a la Mesa', s: 'Trazabilidad garantizada de cada ingrediente.' }, { icon: FlaskConical, t: 'Ciencia Respaldada', s: 'Más de 300 científicos y médicos de élite.' }].map(({ icon: Icon, t, s }) =>
         <div key={t} className="flex items-center gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-[#0a5b31]"><Icon size={18} /></span><span className="text-[11px] text-[#6a8777]"><b className="block text-xs text-[#0a3d22]">{t}</b>{s}</span></div>)}
     </section>
   </>

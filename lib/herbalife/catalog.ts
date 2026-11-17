@@ -39,13 +39,20 @@ const CATEGORY_LABELS: Record<string, string> = {
 /** Reubicaciones propias de la tienda: producto (por nombre) → categoría, sobre la clasificación original del sitio. */
 const CATEGORY_OVERRIDES: Record<string, string> = {
   'Fibra Activa': 'bienestar-digestivo',
+  'Herbalifeline': 'bienestar-corazon', // Omega 3
+  // Huesos y Articulaciones: calcio y multivitamínico
+  'Xtra-Cal Advanced': 'bienestar-huesos-articulaciones',
+  'Fórmula 2 Complejo Multivitamínico': 'bienestar-huesos-articulaciones',
   // Masa Muscular: proteínas y creatina
   'Proteína en Polvo': 'preservacion-masa-muscular',
   'Bebida de Proteína en Polvo': 'preservacion-masa-muscular',
   'Crocante de Proteína': 'preservacion-masa-muscular',
   'Beverage Mix': 'preservacion-masa-muscular',
   'Herbalife24 Rebuild Strength': 'preservacion-masa-muscular',
-  'Herbalife24 Creatina': 'preservacion-masa-muscular',
+  // Rendimiento: creatina, N-R-G y Liftoff
+  'Herbalife24 Creatina': 'rendimiento',
+  'N-R-G': 'rendimiento',
+  'Liftoff®': 'rendimiento',
 }
 
 const humanize = (id: string) => CATEGORY_LABELS[id] ?? id.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase())

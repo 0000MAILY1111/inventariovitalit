@@ -2,6 +2,8 @@
 
 # dependencies
 /node_modules
+/.pnp
+.pnp.*
 
 # next.js
 /.next/
@@ -10,19 +12,33 @@
 # production
 /build
 
+# testing
+/coverage
+
 # debug
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files
+# env files (secretos: MONGODB_URI, etc.)
 .env*
+!.env.example
 
-# vercel
+# deploy
 .vercel
+.netlify
+.render
 
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# caché local del catálogo (la copia que va al deploy está en /data y SÍ se sube)
 .cache
+
+# sistema y editores
+.DS_Store
+Thumbs.db
+.idea
+.claude/settings.local.json

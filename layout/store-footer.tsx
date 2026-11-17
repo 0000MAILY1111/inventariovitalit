@@ -12,7 +12,7 @@ const CATEGORY_LINKS = [
 ]
 
 const COLS = [
-  { title: 'Asesoría y Ayuda', links: ['Encuentra tu Distribuidor', 'Seguimiento de Envíos', 'Planes de Recompensa VIP', 'Garantías y Devoluciones', 'Preguntas Frecuentes'] },
+  { title: 'Asesoría y Ayuda', links: ['Encuentra tu Distribuidor', 'Seguimiento de Envíos', 'Planes de Recompensa VIP', 'Preguntas Frecuentes'] },
 ]
 
 export function StoreFooter() {

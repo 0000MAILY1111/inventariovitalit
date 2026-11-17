@@ -29,7 +29,7 @@ export function StoreHeader() {
   return <header className="bg-white">
     <div className="flex items-center justify-between gap-3 bg-[#0a5b31] px-4 py-2 text-[10px] font-semibold text-white md:px-8">
       <span className="flex items-center gap-2"><Truck size={13} /> Envíos a todo el país <span className="hidden sm:inline">| Consulta con tu Asesor Nutricional Certificado</span></span>
-      <span className="flex items-center gap-4"><button onClick={() => contactAdvisor()} className="flex items-center gap-1.5"><Headphones size={12} /> Contactar Asesor</button><span className="hidden uppercase tracking-wide md:inline">Garantía de satisfacción 30 días</span></span>
+      <span className="flex items-center gap-4"><button onClick={() => contactAdvisor()} className="flex items-center gap-1.5"><Headphones size={12} /> Contactar Asesor</button></span>
     </div>
 
     <div className="mx-auto flex max-w-[1400px] items-center gap-4 px-4 py-3 md:px-8">

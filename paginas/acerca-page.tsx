@@ -31,14 +31,14 @@ export default function AcercaPage() {
       </div>
     </section>
 
-    <section aria-label="Nuestros compromisos" className="mt-6 grid gap-3 sm:grid-cols-3">
+    <section aria-label="Nuestros compromisos" className="mt-6 grid gap-3 sm:grid-cols-2">
       {ABOUT.highlights.map((h) => <div key={h.value} className="rounded-2xl border border-[#d9efe4] bg-white p-6 text-center"><b className="block text-3xl font-extrabold text-[#0a5b31]">{h.value}</b><span className="mt-1 block text-xs text-[#6a8777]">{h.label}</span></div>)}
     </section>
 
     <section className="mt-12">
       <span className="text-[10px] font-bold uppercase tracking-widest text-[#4f7a62]">Lo que nos define</span>
       <h2 className="mt-1 text-2xl font-extrabold text-[#0a3d22] md:text-3xl">Nuestros pilares</h2>
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {ABOUT.pillars.map((p) => { const Icon = ICONS[p.icon]; return <article key={p.title} className="rounded-2xl border border-[#d9efe4] bg-white p-6">
           <span className="grid size-11 place-items-center rounded-xl bg-[#e3f6ec] text-[#0a5b31]"><Icon size={20} /></span>
           <h3 className="mt-4 text-sm font-bold text-[#0a3d22]">{p.title}</h3>
