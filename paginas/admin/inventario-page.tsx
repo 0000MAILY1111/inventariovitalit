@@ -7,7 +7,7 @@ import { money } from '@/helpers/format'
 import { useInventory } from '@/hooks/use-inventory'
 
 export default function InventarioPage() {
-  const { products, totalUnits, inventoryValue, openModal, exportFile, announce } = useInventory()
+  const { products, totalUnits, inventoryValue, openModal, openBulk, exportFile } = useInventory()
   const out = products.filter((p) => p.stock === 0).length
   const low = products.filter((p) => p.stock > 0 && p.stock <= STOCK_THRESHOLD).length
   const sorted = [...products].sort((a, b) => a.stock - b.stock)
@@ -37,7 +37,7 @@ export default function InventarioPage() {
               <span role="progressbar" aria-label={`Stock de ${p.name}`} aria-valuenow={p.stock} aria-valuemin={0} aria-valuemax={max} className="relative h-2 flex-1 overflow-hidden rounded-full bg-[#e3ebe5]"><span className={`block h-full rounded-full ${p.stock === 0 ? 'bg-red-500' : crit ? 'bg-amber-500' : 'bg-hbl'}`} style={{ width: `${pct}%` }} /></span>
               <b className={`w-16 text-right text-[13px] ${crit ? 'text-red-600' : 'text-hbl-deep'}`}>{p.stock} uds.</b>
             </span>
-            <button onClick={() => announce(`Solicitud de reorden registrada para ${p.name} (demostración).`)} disabled={!crit} className="flex shrink-0 items-center gap-1.5 rounded-full border border-[#d5e3d9] px-3 py-1.5 text-[11px] font-bold text-hbl hover:bg-hbl-soft disabled:cursor-not-allowed disabled:opacity-40"><RotateCw size={11} /> Reordenar</button>
+            <button onClick={() => openBulk([p.id], 'stock')} disabled={!crit} className="flex shrink-0 items-center gap-1.5 rounded-full border border-[#d5e3d9] px-3 py-1.5 text-[11px] font-bold text-hbl hover:bg-hbl-soft disabled:cursor-not-allowed disabled:opacity-40"><RotateCw size={11} /> Reordenar</button>
           </li> })}
       </ul>
     </section>

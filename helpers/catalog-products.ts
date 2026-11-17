@@ -2,7 +2,7 @@ import { BASE } from '@/config/demo-admin'
 import type { Product } from '@/config/products'
 import type { CatalogItem } from '@/lib/herbalife/types'
 
-export type CatalogGroup = { name: string; category: string; sku: string; slug: string; price: number; image?: string; flavors: string[]; size?: string }
+export type CatalogGroup = { name: string; category: string; sku: string; skus: string[]; slug: string; price: number; image?: string; flavors: string[]; size?: string }
 
 const TONES = ['rose', 'sage', 'lime', 'mint', 'orange', 'purple']
 const round2 = (n: number) => Math.round(n * 100) / 100
@@ -20,8 +20,9 @@ export function groupCatalog(items: CatalogItem[]): CatalogGroup[] {
   for (const it of items) {
     const g = map.get(it.name)
     if (!g) {
-      map.set(it.name, { name: it.name, category: it.category, sku: it.sku, slug: it.slug, price: it.price ?? 0, image: it.image, flavors: it.flavor ? [it.flavor] : [], size: it.size })
+      map.set(it.name, { name: it.name, category: it.category, sku: it.sku, skus: [it.sku], slug: it.slug, price: it.price ?? 0, image: it.image, flavors: it.flavor ? [it.flavor] : [], size: it.size })
     } else {
+      if (!g.skus.includes(it.sku)) g.skus.push(it.sku)
       if (it.flavor && !g.flavors.includes(it.flavor)) g.flavors.push(it.flavor)
       if (!g.price && it.price) g.price = it.price
       if (!g.image && it.image) g.image = it.image
@@ -38,7 +39,7 @@ function seedProduct(g: CatalogGroup): Product {
   return {
     id: hash(g.name) || 1, name: g.name, category: g.category, sku: g.sku, stock, cost: round2(g.price * 0.75), price: g.price,
     sold: 20 + ((h >>> 12) % 280), status: stock === 0 ? 'Agotado' : 'Disponible', tone: TONES[h % TONES.length],
-    image: g.image, flavors: g.flavors, size: g.size, slug: g.slug, pv: round2(g.price * BASE.pvPerBs), visible: true, origin: 'catalog',
+    image: g.image, flavors: g.flavors, size: g.size, slug: g.slug, skus: g.skus, pv: round2(g.price * BASE.pvPerBs), visible: true, origin: 'catalog',
   }
 }
 
@@ -49,7 +50,7 @@ export function mergeCatalog(current: Product[], groups: CatalogGroup[]): Produc
     const ex = existing.get(g.name)
     if (!ex) return seedProduct(g)
     const price = g.price || ex.price
-    return { ...ex, category: g.category, sku: g.sku, slug: g.slug, image: g.image, flavors: g.flavors, size: g.size, price, pv: round2(price * BASE.pvPerBs) }
+    return { ...ex, category: g.category, sku: g.sku, skus: g.skus, slug: g.slug, image: g.image, flavors: g.flavors, size: g.size, price, pv: round2(price * BASE.pvPerBs) }
   })
   return [...current.filter((p) => p.origin === 'local'), ...live]
 }

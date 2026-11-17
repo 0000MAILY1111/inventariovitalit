@@ -1,9 +1,11 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { ChevronDown, ChevronLeft, ChevronRight, FlaskConical, RefreshCw, ShieldCheck, SlidersHorizontal, Sprout, X } from 'lucide-react'
 import { ProductCard } from '@/components/store/product-card'
 import { PRICE_RANGES } from '@/config/store-filters'
+import { useAdvisor } from '@/hooks/use-advisor'
 import { useCatalog } from '@/hooks/use-catalog'
 import { useInventory } from '@/hooks/use-inventory'
 import type { CatalogItem } from '@/lib/herbalife/types'
@@ -17,8 +19,12 @@ const SORTS = ['Destacado', 'Precio: menor a mayor', 'Precio: mayor a menor', 'N
 export default function TiendaPage() {
   const { items: allItems, categories, loading, error, updatedAt, reload } = useCatalog()
   const { query, announce, hiddenNames } = useInventory()
+  const contactAdvisor = useAdvisor()
   const items = useMemo(() => allItems.filter((i) => !hiddenNames.includes(i.name)), [allItems, hiddenNames])
-  const [category, setCategory] = useState('todos')
+  const params = useSearchParams()
+  const urlCategory = params.get('categoria') ?? 'todos'
+  const [category, setCategory] = useState(urlCategory)
+  useEffect(() => { setCategory(urlCategory); setPage(1) }, [urlCategory])
   const [facets, setFacets] = useState<Facets>(EMPTY)
   const [sort, setSort] = useState<(typeof SORTS)[number]>('Destacado')
   const [page, setPage] = useState(1)
@@ -105,7 +111,7 @@ export default function TiendaPage() {
           <span className="rounded-full bg-[#b3f03b] px-2.5 py-1 text-[8px] font-bold uppercase tracking-wider text-[#0a5b31]">Beneficio exclusivo</span>
           <h3 className="mt-3 text-lg font-extrabold leading-tight">¿Comprar con 15% a 35% de descuento?</h3>
           <p className="mt-2 text-[11px] leading-relaxed text-white/80">Únete como Cliente Preferente o Distribuidor Independiente y activa tarifas VIP inmediatas con asesoría guiada gratuita.</p>
-          <button onClick={() => announce('Un asesor te contactará pronto (demostración).')} className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-white py-2.5 text-xs font-bold text-[#0a5b31]"><ShieldCheck size={14} /> Conectar con Asesor</button>
+          <button onClick={() => contactAdvisor('Hola, quiero información sobre precios de cliente preferente o distribuidor.')} className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-white py-2.5 text-xs font-bold text-[#0a5b31]"><ShieldCheck size={14} /> Conectar con Asesor</button>
         </div>
       </aside>
 

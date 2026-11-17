@@ -17,6 +17,8 @@ export type Product = {
   flavors?: string[]
   size?: string
   slug?: string
+  /** SKUs de todas las variantes (sabores/tamaños), para búsqueda y escáner. */
+  skus?: string[]
   /** Puntos de volumen (estimado). */
   pv?: number
   /** Publicado en la tienda web (por defecto sí). */

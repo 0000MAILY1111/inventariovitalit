@@ -7,6 +7,7 @@ import { Search, ShoppingBag, Trash2, Truck, User, Headphones } from 'lucide-rea
 import { ROUTES } from '@/config/routes'
 import { useCart } from '@/context/cart-context'
 import { money } from '@/helpers/format'
+import { useAdvisor } from '@/hooks/use-advisor'
 import { useInventory } from '@/hooks/use-inventory'
 
 const NAV: { label: string; href?: string; match?: string }[] = [
@@ -20,6 +21,7 @@ const NAV: { label: string; href?: string; match?: string }[] = [
 export function StoreHeader() {
   const router = useRouter()
   const pathname = usePathname()
+  const contactAdvisor = useAdvisor()
   const { query, setQuery, announce } = useInventory()
   const { items, count, total, remove, clear } = useCart()
   const [open, setOpen] = useState(false)
@@ -27,7 +29,7 @@ export function StoreHeader() {
   return <header className="bg-white">
     <div className="flex items-center justify-between gap-3 bg-[#0a5b31] px-4 py-2 text-[10px] font-semibold text-white md:px-8">
       <span className="flex items-center gap-2"><Truck size={13} /> Envíos a todo el país <span className="hidden sm:inline">| Consulta con tu Asesor Nutricional Certificado</span></span>
-      <span className="flex items-center gap-4"><button onClick={() => announce('Un asesor te contactará pronto (demostración).')} className="flex items-center gap-1.5"><Headphones size={12} /> Contactar Asesor</button><span className="hidden uppercase tracking-wide md:inline">Garantía de satisfacción 30 días</span></span>
+      <span className="flex items-center gap-4"><button onClick={() => contactAdvisor()} className="flex items-center gap-1.5"><Headphones size={12} /> Contactar Asesor</button><span className="hidden uppercase tracking-wide md:inline">Garantía de satisfacción 30 días</span></span>
     </div>
 
     <div className="mx-auto flex max-w-[1400px] items-center gap-4 px-4 py-3 md:px-8">

@@ -7,6 +7,7 @@ import { ProductArt } from '@/components/store/product-art'
 import { ROUTES } from '@/config/routes'
 import { useCart } from '@/context/cart-context'
 import { money } from '@/helpers/format'
+import { useAdvisor } from '@/hooks/use-advisor'
 import { useCatalog, useProduct } from '@/hooks/use-catalog'
 import { useInventory } from '@/hooks/use-inventory'
 import type { ProductDetail } from '@/lib/herbalife/types'
@@ -20,6 +21,7 @@ export default function ProductoPage({ slug }: { slug: string }) {
 
 function Detail({ product }: { product: ProductDetail }) {
   const { announce, hiddenNames } = useInventory()
+  const contactAdvisor = useAdvisor()
   const { add } = useCart()
   const { items: allItems } = useCatalog()
   const items = allItems.filter((i) => !hiddenNames.includes(i.name))
@@ -112,7 +114,7 @@ function Detail({ product }: { product: ProductDetail }) {
           <div className="flex items-center rounded-full border border-[#d9efe4]"><button aria-label="Menos" disabled={qty <= 1} onClick={() => setQty((q) => q - 1)} className="grid size-11 place-items-center text-[#0a5b31] disabled:opacity-40"><Minus size={14} /></button><span className="w-6 text-center text-sm font-bold" aria-live="polite">{qty}</span><button aria-label="Más" disabled={qty >= 20} onClick={() => setQty((q) => q + 1)} className="grid size-11 place-items-center text-[#0a5b31] disabled:opacity-40"><Plus size={14} /></button></div>
           <button onClick={addToOrder} disabled={!canBuy} className="flex flex-1 items-center justify-center gap-2 rounded-full bg-[#0a5b31] px-5 text-sm font-bold text-white disabled:cursor-not-allowed disabled:bg-[#9cb8a9]"><ShoppingBag size={16} /> {canBuy ? 'Añadir a mi Orden' : 'No disponible'}</button>
         </div>
-        <button onClick={() => announce('Un asesor nutricional te contactará pronto (demostración).')} className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-[#d6f3e3] py-3 text-xs font-bold text-[#0a5b31]"><MessageSquare size={14} /> Consultar con mi Asesor Nutricional</button>
+        <button onClick={() => contactAdvisor(`Hola, quisiera asesoría sobre ${product.name}${product.size ? ' (' + product.size + ')' : ''}. ${window.location.href}`)} className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-[#d6f3e3] py-3 text-xs font-bold text-[#0a5b31]"><MessageSquare size={14} /> Consultar con mi Asesor Nutricional</button>
 
         <ul className="mt-5 space-y-2 rounded-xl bg-[#f7f7f7] p-4 text-[11px] text-[#4f7a62]"><li className="flex items-center gap-2"><Truck size={13} className="text-[#0a5b31]" /> Envío garantizado a toda Bolivia en 24–48 horas.</li><li className="flex items-center gap-2"><UserRound size={13} className="text-[#0a5b31]" /> Asesoría personalizada 1 a 1 sin costo con tu distribuidor.</li><li className="flex items-center gap-2"><BadgeCheck size={13} className="text-[#0a5b31]" /> Datos del producto sincronizados con el catálogo oficial.</li></ul>
         <a href={product.sourceUrl} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-1.5 text-[10px] font-semibold text-[#6a8777] hover:underline"><ExternalLink size={11} /> Ver en el catálogo oficial</a>

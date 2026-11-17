@@ -2,12 +2,13 @@
 
 import { createContext, useCallback, useEffect, useMemo, useState } from 'react'
 import { initialProducts, type Product } from '@/config/products'
-import { BASE, initialOrders, ORDER_STATUSES, type Order, type OrderStatus } from '@/config/demo-admin'
+import { ADVISORIES, BASE, CUSTOMERS, initialOrders, ORDER_STATUSES, type Advisory, type Customer, type Order, type OrderStatus } from '@/config/demo-admin'
 import { groupCatalog, mergeCatalog } from '@/helpers/catalog-products'
 import { exportInventory, parseInventoryFile, type ImportRow } from '@/helpers/spreadsheet'
 import { useCatalog } from '@/hooks/use-catalog'
 
-export type ModalType = 'add' | 'import' | 'detail' | 'sale' | 'bulk' | null
+export type ModalType = 'add' | 'import' | 'detail' | 'sale' | 'bulk' | 'advisory' | 'customer' | 'profile' | 'scan' | null
+export type Profile = { name: string; role: string }
 export type BulkMode = 'stock' | 'cost'
 export type PendingItem = { name: string; quantity: number; source: 'Archivo' | 'Fotografía' }
 
@@ -51,6 +52,12 @@ type InventoryContextValue = {
   handlePhoto: (file?: File) => void
   approvePhoto: () => void
   orders: Order[]
+  advisories: Advisory[]
+  addAdvisory: (a: Omit<Advisory, 'id'>) => void
+  customers: Customer[]
+  addCustomer: (c: Omit<Customer, 'orders' | 'lastOrder' | 'spent'>) => void
+  profile: Profile
+  setProfile: (p: Profile) => void
   /** Ventas del mes (base de demostración + ventas registradas en la sesión). */
   salesMonth: number
   pvMonth: number
@@ -74,6 +81,9 @@ export function InventoryProvider({ children }: { children: React.ReactNode }) {
   const [reviewTarget, setReviewTarget] = useState(0)
   const [notice, setNotice] = useState('')
   const [orders, setOrders] = useState<Order[]>(initialOrders)
+  const [advisories, setAdvisories] = useState<Advisory[]>(ADVISORIES)
+  const [customers, setCustomers] = useState<Customer[]>(CUSTOMERS)
+  const [profile, setProfileState] = useState<Profile>({ name: 'Carlos M.', role: 'Distribuidor Senior' })
 
   // El inventario se construye con el catálogo oficial en vivo (stock/costo: demostración).
   useEffect(() => {
@@ -192,6 +202,26 @@ export function InventoryProvider({ children }: { children: React.ReactNode }) {
     announce(`Ingreso aprobado: ${quantity} unidades agregadas.`)
   }
 
+  function addAdvisory(a: Omit<Advisory, 'id'>) {
+    const minutes = (t: string) => {
+      const m = t.match(/(\d+):(\d+)\s*(AM|PM)/i)
+      return m ? ((Number(m[1]) % 12) + (m[3].toUpperCase() === 'PM' ? 12 : 0)) * 60 + Number(m[2]) : 0
+    }
+    setAdvisories((cur) => [...cur, { ...a, id: Date.now() }].sort((x, y) => minutes(x.time) - minutes(y.time)))
+    setModal(null)
+    announce(`Asesoría agendada con ${a.name} (${a.time}).`)
+  }
+  function addCustomer(c: Omit<Customer, 'orders' | 'lastOrder' | 'spent'>) {
+    setCustomers((cur) => [{ ...c, orders: 0, lastOrder: 'Sin pedidos', spent: 0 }, ...cur])
+    setModal(null)
+    announce(`Cliente ${c.name} agregado.`)
+  }
+  function setProfile(p: Profile) {
+    setProfileState(p)
+    setModal(null)
+    announce('Perfil actualizado.')
+  }
+
   function setOrderStatus(id: string, status: OrderStatus) {
     setOrders((cur) => cur.map((o) => o.id === id ? { ...o, status } : o))
   }
@@ -238,7 +268,7 @@ export function InventoryProvider({ children }: { children: React.ReactNode }) {
     addProduct, toggleStatus,
     exportFile: (type) => { exportInventory(products, type); announce(`Inventario exportado como ${type.toUpperCase()}`) },
     importFile, approveImport, handlePhoto, approvePhoto,
-    orders, salesMonth, pvMonth, advanceOrder, setOrderStatus, registerSale,
+    orders, advisories, addAdvisory, customers, addCustomer, profile, setProfile, salesMonth, pvMonth, advanceOrder, setOrderStatus, registerSale,
   }
 
   return <InventoryContext.Provider value={value}>{children}</InventoryContext.Provider>

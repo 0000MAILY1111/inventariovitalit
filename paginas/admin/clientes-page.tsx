@@ -3,18 +3,18 @@
 import { useState } from 'react'
 import { Search, UserPlus } from 'lucide-react'
 import { btnPrimary, card, initials, PageHeader } from '@/components/admin/ui'
-import { BASE, CUSTOMERS } from '@/config/demo-admin'
+import { BASE } from '@/config/demo-admin'
 import { money } from '@/helpers/format'
 import { useInventory } from '@/hooks/use-inventory'
 
 export default function ClientesPage() {
-  const { announce } = useInventory()
+  const { customers, openModal } = useInventory()
   const [q, setQ] = useState('')
-  const list = CUSTOMERS.filter((c) => (c.name + c.tier).toLowerCase().includes(q.trim().toLowerCase()))
+  const list = customers.filter((c) => (c.name + c.tier).toLowerCase().includes(q.trim().toLowerCase()))
 
   return <>
     <PageHeader title="Clientes & Distribuidores" subtitle={`${BASE.preferred} clientes preferenciales activos · +${BASE.newThisWeek} nuevos esta semana`}
-      actions={<button onClick={() => announce('El alta de clientes estará disponible pronto.')} className={btnPrimary}><UserPlus size={15} /> Nuevo cliente</button>} />
+      actions={<button onClick={() => openModal('customer')} className={btnPrimary}><UserPlus size={15} /> Nuevo cliente</button>} />
     <section className={`${card} overflow-hidden`}>
       <div className="border-b border-[#edf2ee] p-4"><label className="flex h-10 max-w-sm items-center gap-2 rounded-full bg-[#f2f5f3] px-4 text-[#7c8f82]"><Search size={15} /><input aria-label="Buscar clientes" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar cliente o nivel..." className="w-full bg-transparent text-[13px] text-hbl-deep outline-none" /></label></div>
       <div className="relative overflow-x-auto"><table className="w-full min-w-[640px] text-left">

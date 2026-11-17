@@ -36,7 +36,7 @@ export default function ProductosPage() {
     const min = minPrice === '' ? -Infinity : Number(minPrice)
     const max = maxPrice === '' ? Infinity : Number(maxPrice)
     const out = products.filter((p) =>
-      (!q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || (p.flavors ?? []).some((f) => f.toLowerCase().includes(q))) &&
+      (!q || p.name.toLowerCase().includes(q) || (p.skus ?? [p.sku]).some((k) => k.toLowerCase().includes(q)) || (p.flavors ?? []).some((f) => f.toLowerCase().includes(q))) &&
       (category === 'Todas' || p.category === category) &&
       (stockF === 'Todos' || stockState(p) === stockF) &&
       (visF === 'Todos' || (visF === 'Publicados') === (p.visible !== false)) &&

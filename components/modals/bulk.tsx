@@ -16,7 +16,7 @@ export function BulkModal() {
   return <>
     <div className="modal-icon"><SlidersHorizontal size={20} /></div>
     <div className="section-kicker">EDICIÓN MASIVA</div>
-    <h2 id="modal-title">{isCost ? 'Actualizar precios masivo' : 'Editar seleccionados'}</h2>
+    <h2 id="modal-title">{isCost ? 'Actualizar precios masivo' : count === 1 ? 'Reponer stock' : 'Editar seleccionados'}</h2>
     <p className="modal-lede">Se aplicará a {count} {count === 1 ? 'producto' : 'productos'}{names.length ? `: ${names.join(', ')}${count > names.length ? '…' : ''}` : ''}.</p>
     <form noValidate className="product-form" onSubmit={(e) => { e.preventDefault(); bulkAdjust({ ids: bulk.ids, stockDelta: isCost ? 0 : stockDelta, costPct: isCost ? costPct : 0 }) }}>
       {isCost

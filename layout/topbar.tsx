@@ -1,7 +1,10 @@
 'use client'
 
+import { useState } from 'react'
+import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { Bell, ChevronDown, Menu, Plus, Search, User } from 'lucide-react'
+import { Bell, ChevronDown, ClipboardList, Menu, PackageX, Plus, Search, TriangleAlert, User } from 'lucide-react'
+import { STOCK_THRESHOLD } from '@/config/demo-admin'
 import { ROUTES } from '@/config/routes'
 import { useInventory } from '@/hooks/use-inventory'
 import { ADMIN_NAV } from './sidebar'
@@ -9,8 +12,19 @@ import { ADMIN_NAV } from './sidebar'
 export function Topbar({ onMenu }: { onMenu: () => void }) {
   const router = useRouter()
   const pathname = usePathname()
-  const { query, setQuery, openModal, announce } = useInventory()
+  const { query, setQuery, openModal, profile, products, orders } = useInventory()
+  const [bell, setBell] = useState(false)
   const section = ADMIN_NAV.find((n) => ('exact' in n && n.exact ? pathname === n.href : pathname.startsWith(n.href)))?.title ?? 'Resumen'
+
+  // Notificaciones reales, calculadas del inventario y los pedidos
+  const out = products.filter((p) => p.stock === 0)
+  const low = products.filter((p) => p.stock > 0 && p.stock <= STOCK_THRESHOLD)
+  const pending = orders.filter((o) => o.status === 'Pendiente')
+  const alerts = [
+    ...(out.length ? [{ icon: PackageX, tone: 'bg-red-50 text-red-600', text: `${out.length} ${out.length === 1 ? 'producto agotado' : 'productos agotados'}`, href: ROUTES.adminInventario }] : []),
+    ...(low.length ? [{ icon: TriangleAlert, tone: 'bg-amber-50 text-amber-600', text: `${low.length} con stock bajo (${STOCK_THRESHOLD} o menos)`, href: ROUTES.adminInventario }] : []),
+    ...(pending.length ? [{ icon: ClipboardList, tone: 'bg-hbl-soft text-hbl', text: `${pending.length} ${pending.length === 1 ? 'pedido pendiente' : 'pedidos pendientes'} de despacho`, href: ROUTES.adminPedidos }] : []),
+  ]
 
   return <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-[#e3ebe5] bg-white px-4 py-3 md:px-8">
     <button onClick={onMenu} aria-label="Abrir menú" className="grid size-9 place-items-center rounded-lg text-hbl hover:bg-hbl-soft lg:hidden"><Menu size={20} /></button>
@@ -21,10 +35,22 @@ export function Topbar({ onMenu }: { onMenu: () => void }) {
     </label>
     <button onClick={() => openModal('add')} className="hidden items-center gap-2 rounded-full bg-hbl px-5 py-2.5 text-[13px] font-bold text-white hover:bg-hbl-dark sm:flex"><Plus size={16} /> Nuevo Producto</button>
     <button onClick={() => openModal('add')} aria-label="Nuevo producto" className="grid size-10 place-items-center rounded-full bg-hbl text-white sm:hidden"><Plus size={18} /></button>
-    <button aria-label="Notificaciones" onClick={() => announce('No tienes notificaciones nuevas.')} className="relative grid size-10 place-items-center rounded-full text-hbl hover:bg-hbl-soft"><Bell size={19} /><i className="absolute right-2.5 top-2.5 size-2 rounded-full bg-red-500 ring-2 ring-white" /></button>
-    <button onClick={() => announce('Perfil próximamente.')} className="hidden items-center gap-3 md:flex">
+
+    <div className="relative">
+      <button aria-label={`Notificaciones${alerts.length ? ` (${alerts.length})` : ''}`} aria-expanded={bell} onClick={() => setBell((b) => !b)} className="relative grid size-10 place-items-center rounded-full text-hbl hover:bg-hbl-soft"><Bell size={19} />{alerts.length > 0 && <i className="absolute right-2.5 top-2.5 size-2 rounded-full bg-red-500 ring-2 ring-white" />}</button>
+      {bell && <>
+        <div className="fixed inset-0 z-30" onClick={() => setBell(false)} aria-hidden />
+        <div className="absolute right-0 top-12 z-40 w-80 max-w-[calc(100vw-2rem)] rounded-2xl border border-[#e3ebe5] bg-white p-4 shadow-xl">
+          <b className="text-sm text-hbl-deep">Notificaciones</b>
+          {alerts.length === 0 ? <p className="py-6 text-center text-xs text-[#6b7f70]">No tienes notificaciones nuevas.</p> :
+            <ul className="mt-3 space-y-2">{alerts.map(({ icon: Icon, tone, text, href }) => <li key={text}><Link href={href} onClick={() => setBell(false)} className="flex items-center gap-3 rounded-xl p-2.5 text-[13px] text-hbl-deep hover:bg-[#f6f9f7]"><span className={`grid size-9 shrink-0 place-items-center rounded-lg ${tone}`}><Icon size={16} /></span>{text}</Link></li>)}</ul>}
+        </div>
+      </>}
+    </div>
+
+    <button onClick={() => openModal('profile')} aria-label="Editar perfil" className="hidden items-center gap-3 md:flex">
       <span className="relative grid size-10 place-items-center rounded-full bg-hbl text-white"><User size={18} /><i className="absolute bottom-0 right-0 size-2.5 rounded-full bg-hbl-lime ring-2 ring-white" /></span>
-      <span className="text-left leading-tight"><b className="block text-[13px] text-hbl-deep">Carlos M.</b><small className="text-[11px] text-[#6b7f70]">Distribuidor Senior</small></span>
+      <span className="text-left leading-tight"><b className="block text-[13px] text-hbl-deep">{profile.name}</b><small className="text-[11px] text-[#6b7f70]">{profile.role}</small></span>
       <ChevronDown size={15} className="text-[#7c8f82]" />
     </button>
   </header>

@@ -1,6 +1,7 @@
 import { promises as fs } from 'node:fs'
 import path from 'node:path'
-import type { CatalogItem, CatalogSnapshot, CategoryCount, ProductDetail, ProductTab, Variant } from './types'
+import seed from '@/data/herbalife-catalog.json'
+import type { CatalogItem,CatalogSnapshot, CategoryCount, ProductDetail, ProductTab, Variant } from './types'
 
 /**
  * Lector del catálogo público de Herbalife Bolivia.
@@ -180,6 +181,8 @@ export async function getCatalog(): Promise<{ snap: CatalogSnapshot; stale: bool
       if (fromDisk.version === CACHE_VERSION) state.snap = fromDisk
     } catch { /* sin caché en disco */ }
   }
+  // En el deploy no hay .cache y rastrear todas las fichas excede el límite de tiempo: se parte de la copia incluida en el repo.
+  if (!state.snap && (seed as CatalogSnapshot).version === CACHE_VERSION) state.snap = seed as CatalogSnapshot
   const age = state.snap ? Date.now() - state.snap.updatedAt : Infinity
   const mayRefresh = Date.now() - (state.lastAttempt ?? 0) > MIN_REFRESH_GAP_MS
   if (!state.snap) return { snap: await refresh(), stale: false }            // primera carga: esperar

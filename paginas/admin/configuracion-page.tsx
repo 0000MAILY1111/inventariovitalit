@@ -7,7 +7,7 @@ import { useInventory } from '@/hooks/use-inventory'
 
 export default function ConfiguracionPage() {
   const { items, categories, loading, error, updatedAt, reload } = useCatalog()
-  const { announce } = useInventory()
+  const { announce, profile, openModal } = useInventory()
   const ok = !error && items.length > 0
 
   return <>
@@ -16,9 +16,9 @@ export default function ConfiguracionPage() {
       <section className={`${card} p-6`}>
         <h2 className="text-lg font-bold text-hbl-deep">Perfil</h2>
         <dl className="mt-4 space-y-3 text-sm">
-          {[['Nombre', 'Carlos M.'], ['Rol', 'Distribuidor Senior'], ['Negocio', 'Vitalife Nutrición'], ['Mercado', 'Bolivia (BOB)']].map(([k, v]) => <div key={k} className="flex justify-between gap-4 border-b border-[#edf2ee] pb-3 last:border-0"><dt className="text-[#6b7f70]">{k}</dt><dd className="font-semibold text-hbl-deep">{v}</dd></div>)}
+          {[['Nombre', profile.name], ['Rol', profile.role], ['Negocio', 'Vitalife Nutrición'], ['Mercado', 'Bolivia (BOB)']].map(([k, v]) => <div key={k} className="flex justify-between gap-4 border-b border-[#edf2ee] pb-3 last:border-0"><dt className="text-[#6b7f70]">{k}</dt><dd className="font-semibold text-hbl-deep">{v}</dd></div>)}
         </dl>
-        <button onClick={() => announce('La edición de perfil estará disponible pronto.')} className={`${btnSoft} mt-5`}>Editar perfil</button>
+        <button onClick={() => openModal('profile')} className={`${btnSoft} mt-5`}>Editar perfil</button>
       </section>
 
       <section className={`${card} p-6`}>

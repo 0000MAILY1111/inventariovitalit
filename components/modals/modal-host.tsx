@@ -3,6 +3,10 @@
 import { X } from 'lucide-react'
 import { useInventory } from '@/hooks/use-inventory'
 import { AddProductModal } from './add-product'
+import { AdvisoryModal } from './advisory'
+import { CustomerModal } from './customer'
+import { ProfileModal } from './profile'
+import { ScanModal } from './scan'
 import { BulkModal } from './bulk'
 import { ImportExportModal } from './import-export'
 import { ProductDetailModal } from './product-detail'
@@ -19,6 +23,10 @@ export function ModalHost() {
       {modal === 'detail' && selected && <ProductDetailModal />}
       {modal === 'sale' && <SaleModal />}
       {modal === 'bulk' && <BulkModal />}
+      {modal === 'advisory' && <AdvisoryModal />}
+      {modal === 'customer' && <CustomerModal />}
+      {modal === 'profile' && <ProfileModal />}
+      {modal === 'scan' && <ScanModal />}
     </section>
   </div>
 }

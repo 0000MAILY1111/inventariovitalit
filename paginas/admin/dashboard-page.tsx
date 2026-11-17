@@ -6,7 +6,7 @@ import { ArrowRight, Calendar, CircleDollarSign, Download, Hand, Import, Message
 import { TrendChart } from '@/components/admin/trend-chart'
 import { OrdersTable } from '@/components/admin/orders-table'
 import { btnPrimary, card, initials } from '@/components/admin/ui'
-import { ADVISORIES, BASE, initialOrders, SPARK, STOCK_THRESHOLD, TREND, type TrendRange } from '@/config/demo-admin'
+import { BASE, initialOrders, SPARK, STOCK_THRESHOLD, TREND, type TrendRange } from '@/config/demo-admin'
 import { ROUTES } from '@/config/routes'
 import { money } from '@/helpers/format'
 import { exportOrders } from '@/helpers/spreadsheet'
@@ -17,7 +17,7 @@ const avg = (a: number[]) => Math.round(a.reduce((x, y) => x + y, 0) / a.length)
 const number = (n: number) => n.toLocaleString('en-US')
 
 export default function DashboardPage() {
-  const { products, orders, salesMonth, pvMonth, openModal, announce } = useInventory()
+  const { products, orders, advisories, salesMonth, pvMonth, openModal, openBulk, announce } = useInventory()
   const [range, setRange] = useState<TrendRange>('Este mes')
 
   const pvPct = Math.min(100, (pvMonth / BASE.pvGoal) * 100)
@@ -90,7 +90,7 @@ export default function DashboardPage() {
           <div className="mt-4 space-y-3">
             <button onClick={() => openModal('sale')} className={`${btnPrimary} w-full justify-between !rounded-xl !px-4 !py-3`}><span className="flex items-center gap-2"><Plus size={16} /> Registrar Venta Directa</span><ArrowRight size={14} /></button>
             <button onClick={() => openModal('import')} className="flex w-full items-center justify-between rounded-xl bg-hbl-soft px-4 py-3 text-[13px] font-bold text-hbl hover:brightness-95"><span className="flex items-center gap-2"><Import size={16} /> Importar / Exportar Inventario</span><ArrowRight size={14} /></button>
-            <button onClick={() => announce('El escáner de códigos estará disponible pronto.')} className="flex w-full items-center justify-between rounded-xl bg-[#f2f5f3] px-4 py-3 text-[13px] font-semibold text-hbl-deep hover:brightness-95"><span className="flex items-center gap-2"><QrCode size={16} /> Escanear Código Producto</span><ArrowRight size={14} /></button>
+            <button onClick={() => openModal('scan')} className="flex w-full items-center justify-between rounded-xl bg-[#f2f5f3] px-4 py-3 text-[13px] font-semibold text-hbl-deep hover:brightness-95"><span className="flex items-center gap-2"><QrCode size={16} /> Escanear Código Producto</span><ArrowRight size={14} /></button>
           </div>
         </section>
 
@@ -102,7 +102,7 @@ export default function DashboardPage() {
             {critical.slice(0, 3).map((p) => <li key={p.id} className="flex items-center gap-3 rounded-xl bg-[#f6f9f7] p-3">
               <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-white text-hbl"><Package size={18} /></span>
               <span className="min-w-0 flex-1"><b className="block truncate text-[13px] text-hbl-deep">{p.name}</b><small className="text-[11px] font-semibold text-red-600">{p.stock === 0 ? 'Agotado' : `¡Solo ${p.stock} restantes!`}</small></span>
-              <button onClick={() => announce(`Solicitud de reorden registrada para ${p.name} (demostración).`)} className="flex shrink-0 items-center gap-1.5 rounded-full bg-hbl px-3 py-1.5 text-[11px] font-bold text-white hover:bg-hbl-dark"><RotateCw size={11} /> Reordenar</button>
+              <button onClick={() => openBulk([p.id], 'stock')} className="flex shrink-0 items-center gap-1.5 rounded-full bg-hbl px-3 py-1.5 text-[11px] font-bold text-white hover:bg-hbl-dark"><RotateCw size={11} /> Reordenar</button>
             </li>)}
           </ul>
           <Link href={ROUTES.adminInventario} className="mt-4 block text-center text-xs font-semibold text-hbl hover:underline">Ver Todo el Inventario en Almacén</Link>
@@ -119,8 +119,8 @@ export default function DashboardPage() {
       </section>
 
       <section className={`${card} p-5`}>
-        <div className="flex items-center justify-between gap-2"><h2 className="flex items-center gap-2 text-lg font-bold text-hbl-deep"><Calendar size={18} /> Asesorías Hoy</h2><span className="rounded-full bg-hbl-soft px-2.5 py-1 text-[11px] font-bold text-hbl">{ADVISORIES.length} Agendadas</span></div>
-        <ul className="mt-4 space-y-3">{ADVISORIES.map((a) => { const Mode = a.mode === 'video' ? Video : a.mode === 'chat' ? MessageSquare : Hand; return <li key={a.id} className="flex items-center gap-3 rounded-xl bg-[#f6f9f7] p-3">
+        <div className="flex items-center justify-between gap-2"><h2 className="flex items-center gap-2 text-lg font-bold text-hbl-deep"><Calendar size={18} /> Asesorías Hoy</h2><span className="rounded-full bg-hbl-soft px-2.5 py-1 text-[11px] font-bold text-hbl">{advisories.length} Agendadas</span></div>
+        <ul className="mt-4 space-y-3">{advisories.map((a) => { const Mode = a.mode === 'video' ? Video : a.mode === 'chat' ? MessageSquare : Hand; return <li key={a.id} className="flex items-center gap-3 rounded-xl bg-[#f6f9f7] p-3">
           <span className="grid size-11 shrink-0 place-items-center rounded-full bg-hbl-soft text-xs font-bold text-hbl">{initials(a.name)}</span>
           <span className="min-w-0 flex-1"><b className="block text-[13px] text-hbl-deep">{a.name}</b><small className="text-[11px] text-[#6b7f70]">{a.time} ({a.topic})</small></span>
           <button aria-label={`Abrir asesoría con ${a.name}`} onClick={() => announce(`Asesoría con ${a.name} (demostración).`)} className={`grid size-9 shrink-0 place-items-center rounded-full ${a.mode === 'video' ? 'bg-hbl text-white' : a.mode === 'chat' ? 'bg-hbl-lime text-hbl-deep' : 'bg-[#e3ebe5] text-hbl'}`}><Mode size={15} /></button></li> })}</ul>

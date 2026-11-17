@@ -4,12 +4,12 @@ import Link from 'next/link'
 import { ArrowRight, FlaskConical, Info, MessageSquare, ShieldCheck, Sprout, UserRound } from 'lucide-react'
 import { ROUTES } from '@/config/routes'
 import { ABOUT } from '@/config/about'
-import { useInventory } from '@/hooks/use-inventory'
+import { useAdvisor } from '@/hooks/use-advisor'
 
 const ICONS = { flask: FlaskConical, sprout: Sprout, user: UserRound, shield: ShieldCheck }
 
 export default function AcercaPage() {
-  const { announce } = useInventory()
+  const contactAdvisor = useAdvisor()
 
   return <>
     <nav aria-label="Ruta de navegación" className="pt-2 text-[11px] text-[#6a8777]">Inicio <span className="px-1.5">/</span> <b className="text-[#0a3d22]">Acerca de la marca</b></nav>
@@ -21,7 +21,7 @@ export default function AcercaPage() {
         <p className="mt-5 max-w-xl text-sm leading-relaxed text-[#4f7a62] md:text-base">{ABOUT.lead}</p>
         <div className="mt-7 flex flex-wrap gap-3">
           <Link href={ROUTES.tienda} className="flex items-center gap-2 rounded-full bg-[#0a5b31] px-6 py-3 text-xs font-bold text-white">Ver catálogo <ArrowRight size={14} /></Link>
-          <button onClick={() => announce('Un asesor te contactará pronto (demostración).')} className="flex items-center gap-2 rounded-full bg-[#d6f3e3] px-6 py-3 text-xs font-bold text-[#0a5b31]"><MessageSquare size={14} /> Hablar con un asesor</button>
+          <button onClick={() => contactAdvisor()} className="flex items-center gap-2 rounded-full bg-[#d6f3e3] px-6 py-3 text-xs font-bold text-[#0a5b31]"><MessageSquare size={14} /> Hablar con un asesor</button>
         </div>
       </div>
       <div className="grid place-items-center rounded-3xl bg-white p-10" aria-hidden>
