@@ -74,5 +74,26 @@ export const CUSTOMERS: Customer[] = [
   { name: 'Lucía Vargas', tier: 'Cliente Minorista', orders: 2, lastOrder: 'Hace 3 días', spent: 790 },
 ]
 
+export type DistributorLevel = { key: string; slug: string; nav: string; title: string; discount: number; requirement: string }
+export const DISTRIBUTOR_LEVELS: DistributorLevel[] = [
+  { key: 'independiente', slug: 'distribuidores', nav: 'Distribuidores', title: 'Distribuidor Independiente', discount: 25, requirement: 'Al adquirir el Kit de Registro.' },
+  { key: 'consultor', slug: 'consultor-mayor', nav: 'Consultor Mayor', title: 'Consultor Mayor', discount: 35, requirement: 'Acumular 500 Puntos de Volumen (PV) en 1 o 2 meses.' },
+  { key: 'constructor', slug: 'constructor-exito', nav: 'Constructor del Éxito', title: 'Constructor del Éxito / Productor Calificado', discount: 42, requirement: 'Realizar un pedido de 1.000 PV (Constructor) o acumular 2.500 PV en 1 a 3 meses (Productor Calificado).' },
+  { key: 'supervisor', slug: 'supervisor', nav: 'Supervisor', title: 'Supervisor (Mayorista)', discount: 50, requirement: 'Acumular 4.000 PV en 1 a 12 meses (o métodos de calificación rápida vigentes).' },
+]
+
+export type Distributor = { name: string; level: string; pv: number; orders: number; lastOrder: string; spent: number }
+export const DISTRIBUTORS: Distributor[] = [
+  { name: 'Natalia Arce', level: 'independiente', pv: 120, orders: 3, lastOrder: 'Hoy', spent: 1840 },
+  { name: 'Fabián Medina', level: 'independiente', pv: 85, orders: 2, lastOrder: 'Hace 4 días', spent: 1190 },
+  { name: 'Paola Ibáñez', level: 'independiente', pv: 210, orders: 4, lastOrder: 'Ayer', spent: 2960 },
+  { name: 'Marcelo Terrazas', level: 'consultor', pv: 540, orders: 6, lastOrder: 'Hace 2 días', spent: 5120 },
+  { name: 'Silvia Calle', level: 'consultor', pv: 610, orders: 7, lastOrder: 'Hoy', spent: 5870 },
+  { name: 'Gonzalo Rivero', level: 'constructor', pv: 1050, orders: 9, lastOrder: 'Ayer', spent: 9340 },
+  { name: 'Daniela Suárez', level: 'constructor', pv: 2600, orders: 12, lastOrder: 'Hace 3 días', spent: 18200 },
+  { name: 'Héctor Montaño', level: 'supervisor', pv: 4300, orders: 18, lastOrder: 'Hoy', spent: 31450 },
+  { name: 'Verónica Salvatierra', level: 'supervisor', pv: 5200, orders: 21, lastOrder: 'Ayer', spent: 38900 },
+]
+
 /** Umbral de stock crítico (unidades). */
 export const STOCK_THRESHOLD = 5
