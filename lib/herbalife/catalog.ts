@@ -1,6 +1,7 @@
 import { promises as fs } from 'node:fs'
 import path from 'node:path'
 import seed from '@/data/herbalife-catalog.json'
+import { httpGet } from './http'
 import type { CatalogItem,CatalogSnapshot, CategoryCount, ProductDetail, ProductTab, Variant } from './types'
 
 
@@ -53,9 +54,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 async function getText(url: string, retries = 1): Promise<string> {
   for (let attempt = 0; ; attempt++) {
     try {
-      const res = await fetch(url, { headers: { 'User-Agent': UA, 'Accept-Language': 'es-BO,es;q=0.9' }, signal: AbortSignal.timeout(20000), cache: 'no-store' })
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      return await res.text()
+      return await httpGet(url, { 'User-Agent': UA, 'Accept-Language': 'es-BO,es;q=0.9' })
     } catch (err) {
       if (attempt >= retries) throw err
       await sleep(800)
