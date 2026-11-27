@@ -5,7 +5,6 @@ import { CalendarPlus } from 'lucide-react'
 import type { Advisory } from '@/config/demo-admin'
 import { useInventory } from '@/hooks/use-inventory'
 
-/** "15:00" -> "03:00 PM" */
 function to12h(value: string) {
   const [h, m] = value.split(':').map(Number)
   return `${String(((h + 11) % 12) + 1).padStart(2, '0')}:${String(m).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`

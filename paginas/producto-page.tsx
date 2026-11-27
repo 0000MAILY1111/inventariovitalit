@@ -75,7 +75,7 @@ function Detail({ product }: { product: ProductDetail }) {
 
         <section className="flex items-start gap-4 rounded-2xl bg-[#0a5b31] p-5 text-white">
           <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#b3f03b] text-[#0a5b31]"><FlaskConical size={20} /></span>
-          <span><b className="text-sm">Nutrición Respaldada por la Ciencia</b><span className="mt-1.5 block text-[11px] leading-relaxed text-white/80">Desarrollado por un panel global de científicos y nutricionistas líderes comprometidos con los más altos estándares de calidad global.</span></span>
+          <span><b className="text-sm">Nutrición Respaldada por la OMS</b><span className="mt-1.5 block text-[11px] leading-relaxed text-white/80">Desarrollado por un panel global de científicos y nutricionistas líderes comprometidos con los más altos estándares de calidad global.</span></span>
         </section>
 
         <section className="hidden rounded-3xl border border-[#d9efe4] bg-white p-6 md:block">

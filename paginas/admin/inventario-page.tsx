@@ -1,5 +1,6 @@
 'use client'
 
+import { useAutoAnimate } from '@formkit/auto-animate/react'
 import { ArrowDownToLine, Boxes, CircleDollarSign, PackageX, RotateCw, TriangleAlert, Upload } from 'lucide-react'
 import { btnPrimary, btnSoft, card, PageHeader } from '@/components/admin/ui'
 import { STOCK_THRESHOLD } from '@/config/demo-admin'
@@ -7,6 +8,7 @@ import { money } from '@/helpers/format'
 import { useInventory } from '@/hooks/use-inventory'
 
 export default function InventarioPage() {
+  const [listRef] = useAutoAnimate<HTMLUListElement>()
   const { products, totalUnits, inventoryValue, openModal, openBulk, exportFile } = useInventory()
   const out = products.filter((p) => p.stock === 0).length
   const low = products.filter((p) => p.stock > 0 && p.stock <= STOCK_THRESHOLD).length
@@ -29,7 +31,7 @@ export default function InventarioPage() {
     </section>
 
     <section className={card}>
-      <ul className="divide-y divide-[#edf2ee]">
+      <ul ref={listRef} className="divide-y divide-[#edf2ee]">
         {sorted.map((p) => { const pct = Math.min(100, (p.stock / max) * 100); const crit = p.stock <= STOCK_THRESHOLD
           return <li key={p.id} className="flex flex-wrap items-center gap-4 px-5 py-4 md:flex-nowrap">
             <span className="min-w-0 flex-1 basis-full md:basis-auto"><b className="block truncate text-[13px] text-hbl-deep">{p.name}</b><small className="text-[11px] text-[#6b7f70]">{p.sku} · {p.category}</small></span>

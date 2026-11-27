@@ -4,7 +4,6 @@ import { useCallback } from 'react'
 import { ADVISOR_WHATSAPP } from '@/config/contact'
 import { useInventory } from '@/hooks/use-inventory'
 
-/** Devuelve una función que abre WhatsApp con el asesor y un mensaje ya escrito. */
 export function useAdvisor() {
   const { announce } = useInventory()
   return useCallback((message = 'Hola, quisiera asesoría nutricional.') => {

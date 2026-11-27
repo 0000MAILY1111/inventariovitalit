@@ -4,7 +4,6 @@ import { TREND, type TrendRange } from '@/config/demo-admin'
 
 const W = 600, H = 470, PAD_T = 14, PAD_B = 34, PAD_X = 12
 
-/** Barras = Puntos de Volumen, línea = Ingresos (Bs). Cada serie usa su propia escala. */
 export function TrendChart({ range }: { range: TrendRange }) {
   const { labels, revenue, pv } = TREND[range]
   const n = labels.length

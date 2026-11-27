@@ -1,4 +1,3 @@
-// Pie de la tienda: logo oficial de Herbalife + datos del distribuidor independiente.
 import Link from 'next/link'
 import { FlaskConical, Globe2, Play, Share2, ShieldCheck } from 'lucide-react'
 import { ROUTES } from '@/config/routes'

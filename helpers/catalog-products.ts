@@ -7,14 +7,12 @@ export type CatalogGroup = { name: string; category: string; sku: string; skus: 
 const TONES = ['rose', 'sage', 'lime', 'mint', 'orange', 'purple']
 const round2 = (n: number) => Math.round(n * 100) / 100
 
-/** Hash estable (FNV-1a): da el mismo número para el mismo texto, para ids y stock de demostración repetibles. */
 export function hash(s: string) {
   let h = 2166136261
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) }
   return h >>> 0
 }
 
-/** El catálogo lista un ítem por sabor/tamaño; en el admin se gestiona un producto por nombre. */
 export function groupCatalog(items: CatalogItem[]): CatalogGroup[] {
   const map = new Map<string, CatalogGroup>()
   for (const it of items) {
@@ -31,7 +29,6 @@ export function groupCatalog(items: CatalogItem[]): CatalogGroup[] {
   return [...map.values()]
 }
 
-/** Stock, ventas y costo son DE DEMOSTRACIÓN (no existen en ninguna fuente pública). */
 function seedProduct(g: CatalogGroup): Product {
   const h = hash(g.name + g.sku)
   const bucket = h % 64
@@ -43,7 +40,6 @@ function seedProduct(g: CatalogGroup): Product {
   }
 }
 
-/** Mezcla el catálogo en vivo con el inventario actual: conserva lo editado (stock, costo, visibilidad) y actualiza lo oficial. */
 export function mergeCatalog(current: Product[], groups: CatalogGroup[]): Product[] {
   const existing = new Map(current.filter((p) => p.origin === 'catalog').map((p) => [p.name, p]))
   const live = groups.map((g) => {

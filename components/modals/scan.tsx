@@ -4,7 +4,6 @@ import { useState } from 'react'
 import { QrCode } from 'lucide-react'
 import { useInventory } from '@/hooks/use-inventory'
 
-/** Busca por SKU. Un lector de código de barras USB/Bluetooth escribe el código y envía Enter, así que funciona aquí. */
 export function ScanModal() {
   const { products, openDetail } = useInventory()
   const [code, setCode] = useState('')

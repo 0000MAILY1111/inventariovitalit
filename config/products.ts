@@ -12,22 +12,16 @@ export type Product = {
   status: ProductStatus
   tone: string
   isNew?: boolean
-  /** Datos que vienen del catálogo oficial (solo productos sincronizados). */
   image?: string
   flavors?: string[]
   size?: string
   slug?: string
-  /** SKUs de todas las variantes (sabores/tamaños), para búsqueda y escáner. */
   skus?: string[]
-  /** Puntos de volumen (estimado). */
   pv?: number
-  /** Publicado en la tienda web (por defecto sí). */
   visible?: boolean
-  /** catalog = sincronizado; local = agregado a mano; demo = respaldo si no hay catálogo. */
   origin?: 'catalog' | 'local' | 'demo'
 }
 
-/** Categorías del catálogo (pestañas de la tienda). */
 export const CATEGORIES = ['Control de Peso', 'Potenciadores de Proteína', 'Rendimiento Deportivo H24', 'Nutrición Celular & Digestión']
 
 export const initialProducts: Product[] = [

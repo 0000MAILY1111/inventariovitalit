@@ -3,18 +3,13 @@ import path from 'node:path'
 import seed from '@/data/herbalife-catalog.json'
 import type { CatalogItem,CatalogSnapshot, CategoryCount, ProductDetail, ProductTab, Variant } from './types'
 
-/**
- * Lector del catálogo público de Herbalife Bolivia.
- * - Solo usa páginas públicas: el sitemap que publica robots.txt y las fichas de producto (HTML).
- * - No usa la API privada ni sus claves.
- * - Es cortés: identifica al cliente, limita la concurrencia, deja pausas y guarda el resultado en caché.
- */
+
 const ORIGIN = 'https://www.herbalife.com'
 const MARKET = 'es-bo'
 const SITEMAP = `${ORIGIN}/${MARKET}/products_sitemap.xml`
-const CACHE_VERSION = 4                // subir al cambiar el formato de los datos: invalida cachés viejos
-const TTL_MS = 15 * 60 * 1000          // el catálogo se considera fresco 15 minutos
-const MIN_REFRESH_GAP_MS = 60 * 1000   // nunca refrescar más de una vez por minuto
+const CACHE_VERSION = 4
+const TTL_MS = 15 * 60 * 1000
+const MIN_REFRESH_GAP_MS = 60 * 1000
 const CONCURRENCY = 3
 const PAUSE_MS = 250
 const CACHE_FILE = path.join(process.cwd(), '.cache', 'herbalife-catalog.json')
@@ -36,20 +31,16 @@ const CATEGORY_LABELS: Record<string, string> = {
   'rendimiento': 'Rendimiento',
   'recuperacion': 'Recuperación',
 }
-/** Reubicaciones propias de la tienda: producto (por nombre) → categoría, sobre la clasificación original del sitio. */
 const CATEGORY_OVERRIDES: Record<string, string> = {
   'Fibra Activa': 'bienestar-digestivo',
-  'Herbalifeline': 'bienestar-corazon', // Omega 3
-  // Huesos y Articulaciones: calcio y multivitamínico
+  'Herbalifeline': 'bienestar-corazon',
   'Xtra-Cal Advanced': 'bienestar-huesos-articulaciones',
   'Fórmula 2 Complejo Multivitamínico': 'bienestar-huesos-articulaciones',
-  // Masa Muscular: proteínas y creatina
   'Proteína en Polvo': 'preservacion-masa-muscular',
   'Bebida de Proteína en Polvo': 'preservacion-masa-muscular',
   'Crocante de Proteína': 'preservacion-masa-muscular',
   'Beverage Mix': 'preservacion-masa-muscular',
   'Herbalife24 Rebuild Strength': 'preservacion-masa-muscular',
-  // Rendimiento: creatina, N-R-G y Liftoff
   'Herbalife24 Creatina': 'rendimiento',
   'N-R-G': 'rendimiento',
   'Liftoff®': 'rendimiento',
@@ -57,7 +48,6 @@ const CATEGORY_OVERRIDES: Record<string, string> = {
 
 const humanize = (id: string) => CATEGORY_LABELS[id] ?? id.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase())
 
-/* ---------- utilidades ---------- */
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 async function getText(url: string, retries = 1): Promise<string> {
@@ -80,7 +70,6 @@ function decode(s: string) {
     return ENTITIES[e] ?? m
   })
 }
-/** HTML → líneas de texto plano (sin etiquetas; los <li> quedan con viñeta). */
 export function htmlToBlocks(html?: string): string[] {
   if (!html) return []
   const text = decode(html
@@ -94,7 +83,6 @@ const abs = (u?: string) => !u ? undefined : u.startsWith('http') ? u : `${ORIGI
 const imgOf = (img: any) => abs(img?.desktopImage?._publishUrl ?? img?.desktopImage?._path)
 const swatchUrl = (name?: string) => name ? `${ORIGIN}/assets/global-reusable-assets/swatches/sw_${name.replace(/-/g, '_')}.png` : undefined
 
-/* ---------- parser de una ficha ---------- */
 type RawVariant = { text: string; canonicalURL: string }
 
 function parseProduct(html: string, slug: string): { detail: ProductDetail; flavorRaw: (RawVariant & { flavorName?: string })[] } {
@@ -129,7 +117,6 @@ function parseProduct(html: string, slug: string): { detail: ProductDetail; flav
   return { detail, flavorRaw: ov.flavor ?? [] }
 }
 
-/* ---------- construcción del catálogo ---------- */
 async function build(): Promise<CatalogSnapshot> {
   const xml = await getText(SITEMAP)
   const slugs = [...xml.matchAll(/<loc>([^<]*\/u\/products\/([^<\/]+))<\/loc>/g)].map((x) => x[2])
@@ -140,12 +127,11 @@ async function build(): Promise<CatalogSnapshot> {
   await Promise.all(Array.from({ length: CONCURRENCY }, async () => {
     while (next < slugs.length) {
       const slug = slugs[next++]
-      try { parsed.set(slug, parseProduct(await getText(`${ORIGIN}/${MARKET}/u/products/${slug}`), slug)) } catch { /* se omite el producto que falle */ }
+      try { parsed.set(slug, parseProduct(await getText(`${ORIGIN}/${MARKET}/u/products/${slug}`), slug)) } catch { }
       await sleep(PAUSE_MS)
     }
   }))
 
-  // Variantes: el sitio lista un tamaño por cada sabor, así que se agrupan por producto (mismo nombre)
   const swatchBySlug = new Map<string, string>()
   for (const p of parsed.values()) for (const f of p.flavorRaw) if (f.flavorName) swatchBySlug.set(f.canonicalURL, f.flavorName)
   const all = [...parsed.values()].map((p) => p.detail)
@@ -165,7 +151,6 @@ async function build(): Promise<CatalogSnapshot> {
   return { version: CACHE_VERSION, updatedAt: Date.now(), items, details }
 }
 
-/* ---------- caché (memoria + archivo) con refresco en segundo plano ---------- */
 const g = globalThis as unknown as { __hlCatalog?: { snap?: CatalogSnapshot; inflight?: Promise<CatalogSnapshot>; lastAttempt?: number } }
 const state = (g.__hlCatalog ??= {})
 
@@ -174,7 +159,7 @@ async function refresh(): Promise<CatalogSnapshot> {
   state.lastAttempt = Date.now()
   state.inflight = build().then(async (snap) => {
     state.snap = snap
-    try { await fs.mkdir(path.dirname(CACHE_FILE), { recursive: true }); await fs.writeFile(CACHE_FILE, JSON.stringify(snap)) } catch { /* caché en disco opcional */ }
+    try { await fs.mkdir(path.dirname(CACHE_FILE), { recursive: true }); await fs.writeFile(CACHE_FILE, JSON.stringify(snap)) } catch { }
     return snap
   }).finally(() => { state.inflight = undefined })
   return state.inflight
@@ -186,14 +171,13 @@ export async function getCatalog(): Promise<{ snap: CatalogSnapshot; stale: bool
     try {
       const fromDisk = JSON.parse(await fs.readFile(CACHE_FILE, 'utf8')) as CatalogSnapshot
       if (fromDisk.version === CACHE_VERSION) state.snap = fromDisk
-    } catch { /* sin caché en disco */ }
+    } catch { }
   }
-  // En el deploy no hay .cache y rastrear todas las fichas excede el límite de tiempo: se parte de la copia incluida en el repo.
   if (!state.snap && (seed as CatalogSnapshot).version === CACHE_VERSION) state.snap = seed as CatalogSnapshot
   const age = state.snap ? Date.now() - state.snap.updatedAt : Infinity
   const mayRefresh = Date.now() - (state.lastAttempt ?? 0) > MIN_REFRESH_GAP_MS
-  if (!state.snap) return { snap: await refresh(), stale: false }            // primera carga: esperar
-  if (age > TTL_MS && mayRefresh) refresh().catch(() => {})                   // viejo: responder ya y refrescar atrás
+  if (!state.snap) return { snap: await refresh(), stale: false }
+  if (age > TTL_MS && mayRefresh) refresh().catch(() => {})
   return { snap: state.snap, stale: age > TTL_MS }
 }
 

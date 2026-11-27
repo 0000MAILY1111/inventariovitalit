@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { CatalogItem, CategoryCount, ProductDetail } from '@/lib/herbalife/types'
 
-const REFRESH_MS = 5 * 60 * 1000 // el navegador vuelve a consultar cada 5 minutos y al volver a la pestaña
+const REFRESH_MS = 5 * 60 * 1000
 
 type State<T> = { data: T | null; loading: boolean; error: string; updatedAt: number | null }
 

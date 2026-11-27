@@ -14,7 +14,7 @@ const NAV: { label: string; href?: string; match?: string }[] = [
   { label: 'Alcanza tus metas' },
   { label: 'Productos', href: ROUTES.tienda, match: ROUTES.tienda },
   { label: 'Recursos de Bienestar' },
-  { label: 'Oportunidad de Negocio' },
+  { label: 'Oportunidad de Negocio', href: ROUTES.oportunidad, match: ROUTES.oportunidad },
   { label: 'Acerca de la marca', href: ROUTES.acerca, match: ROUTES.acerca },
 ]
 

@@ -2,7 +2,6 @@
 
 import { createContext, useContext, useState } from 'react'
 
-/** El carrito guarda una copia de lo esencial del producto, así no depende de que el catálogo siga cargado. */
 export type CartItem = { slug: string; name: string; image?: string; flavor?: string; size?: string; price: number; qty: number }
 
 type CartContextValue = {

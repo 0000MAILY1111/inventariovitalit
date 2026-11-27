@@ -20,9 +20,7 @@ type InventoryContextValue = {
   filter: string
   cycleFilter: () => void
   categories: string[]
-  /** Estado de la sincronización con el catálogo oficial. */
   catalog: { ready: boolean; loading: boolean; error: string; updatedAt: number | null }
-  /** Nombres de productos ocultos en la tienda web. */
   hiddenNames: string[]
   setVisibility: (ids: number[], visible: boolean) => void
   bulk: { ids: number[]; mode: BulkMode } | null
@@ -58,7 +56,6 @@ type InventoryContextValue = {
   addCustomer: (c: Omit<Customer, 'orders' | 'lastOrder' | 'spent'>) => void
   profile: Profile
   setProfile: (p: Profile) => void
-  /** Ventas del mes (base de demostración + ventas registradas en la sesión). */
   salesMonth: number
   pvMonth: number
   advanceOrder: (id: string) => void
@@ -85,7 +82,6 @@ export function InventoryProvider({ children }: { children: React.ReactNode }) {
   const [customers, setCustomers] = useState<Customer[]>(CUSTOMERS)
   const [profile, setProfileState] = useState<Profile>({ name: 'Carlos M.', role: 'Distribuidor Senior' })
 
-  // El inventario se construye con el catálogo oficial en vivo (stock/costo: demostración).
   useEffect(() => {
     if (catalogState.items.length) setProducts((cur) => mergeCatalog(cur, groupCatalog(catalogState.items)))
     else if (catalogState.error && !catalogState.loading) setProducts((cur) => cur.length ? cur : initialProducts.map((p) => ({ ...p, origin: 'demo' as const, visible: true })))
@@ -233,7 +229,6 @@ export function InventoryProvider({ children }: { children: React.ReactNode }) {
     setOrderStatus(id, next)
     announce(`Pedido ${id}: ${next}.`)
   }
-  /** Devuelve un mensaje de error, o null si la venta se registró. */
   function registerSale({ productId, qty, client }: { productId: number; qty: number; client: string }): string | null {
     const p = products.find((x) => x.id === productId)
     if (!p) return 'Selecciona un producto.'

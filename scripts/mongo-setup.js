@@ -1,12 +1,6 @@
 require('dotenv').config()
-// Tu DNS local rechaza consultas SRV (mongodb+srv); se usa DNS público solo en este script.
 require('node:dns').setServers(['8.8.8.8', '1.1.1.1'])
 const { MongoClient } = require('mongodb')
-
-// Crea (si no existen) las dos colecciones con validación e índices.
-// Es idempotente: se puede ejecutar varias veces sin duplicar nada.
-//   productos        -> inventario limpio (stock y precios propios)
-//   precios_scraping -> precios encontrados por scraping, separados del inventario
 
 const uri = process.env.MONGODB_URI || process.env.DATABASE_URL
 if (!uri) throw new Error('Falta DATABASE_URL (o MONGODB_URI) en .env')
@@ -31,7 +25,6 @@ const COLLECTIONS = {
       fuente: { bsonType: 'string' },
       fecha: { bsonType: 'date' },
     },
-    // historial: varios precios por SKU a lo largo del tiempo
     indexes: [[{ sku: 1, fecha: -1 }], [{ sku: 1, fuente: 1, fecha: -1 }]],
   },
 }
@@ -52,17 +45,6 @@ async function main() {
     for (const [keys, opts] of indexes) await db.collection(name).createIndex(keys, opts)
     console.log(`✔ ${name}`)
   }
-
-  // Datos de ejemplo (upsert por SKU)
-  await db.collection('productos').updateOne(
-    { sku: 'H001' },
-    { $set: { nombre: 'Formula 1', stock: 10, precio_compra: 180, precio_venta: 260 } },
-    { upsert: true },
-  )
-  await db.collection('precios_scraping').insertOne({ sku: 'H001', precio: 275, fuente: 'ejemplo', fecha: new Date() })
-
-  console.log(await db.collection('productos').find().toArray())
-  console.log(await db.collection('precios_scraping').find().toArray())
 }
 
 main().finally(() => client.close())

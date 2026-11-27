@@ -1,5 +1,6 @@
 'use client'
 
+import { useAutoAnimate } from '@formkit/auto-animate/react'
 import { useEffect, useMemo, useState } from 'react'
 import { ChevronLeft, ChevronRight, CircleAlert, CircleCheck, Download, Eye, Leaf, PackageX, Pencil, Plus, Power, Search, SlidersHorizontal, Tag, TriangleAlert, Upload, Boxes } from 'lucide-react'
 import { btnPrimary, btnSoft, card } from '@/components/admin/ui'
@@ -19,6 +20,7 @@ const stockState = (p: Product) => p.stock === 0 ? 'Agotado' : p.stock <= STOCK_
 const select = 'h-11 rounded-full border-0 bg-[#f2f5f3] px-4 text-[13px] font-semibold text-hbl-deep outline-none'
 
 export default function ProductosPage() {
+  const [bodyRef] = useAutoAnimate<HTMLTableSectionElement>()
   const { products, query, setQuery, categories, catalog, openModal, openDetail, openBulk, setVisibility, exportFile, announce } = useInventory()
   const [category, setCategory] = useState('Todas')
   const [stockF, setStockF] = useState<(typeof STOCK_FILTERS)[number]>('Todos')
@@ -73,7 +75,6 @@ export default function ProductosPage() {
   ]
 
   return <>
-    {/* Encabezado */}
     <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
       <div className="min-w-0 max-w-2xl">
         <div className="flex flex-wrap items-center gap-3 text-[11px]">
@@ -90,7 +91,6 @@ export default function ProductosPage() {
       </div>
     </div>
 
-    {/* KPIs */}
     <section aria-label="Resumen del catálogo" className="mb-6 grid grid-cols-2 gap-3 xl:grid-cols-4">
       {kpis.map(({ label, value, foot, icon: Icon, tone, footTone }) => <article key={label} className={`${card} flex items-start justify-between gap-3 p-5`}>
         <div className="min-w-0"><span className="text-[11px] font-bold uppercase tracking-wider text-[#6b7f70]">{label}</span><b className="mt-2 block text-4xl font-extrabold tracking-tight text-hbl-deep">{value}</b><span className={`mt-2 flex items-center gap-1.5 truncate text-xs font-semibold ${footTone}`}>{foot}</span></div>
@@ -98,7 +98,6 @@ export default function ProductosPage() {
       </article>)}
     </section>
 
-    {/* Filtros */}
     <section className={`${card} mb-4 p-4 md:p-5`}>
       <div className="flex flex-wrap items-center gap-3">
         <label className="flex h-11 min-w-0 flex-1 basis-60 items-center gap-2 rounded-full bg-[#f2f5f3] px-4 text-[#7c8f82]"><Search size={15} className="shrink-0" /><input aria-label="Buscar productos" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar por nombre, SKU (#0884) o sabor" className="w-full min-w-0 bg-transparent text-[13px] text-hbl-deep outline-none placeholder:text-[#8da093]" /></label>
@@ -125,7 +124,6 @@ export default function ProductosPage() {
         <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="h-9 rounded-full bg-[#f2f5f3] px-3 text-xs font-semibold text-hbl-deep outline-none">{SORTS.map((s) => <option key={s}>{s}</option>)}</select></label>
     </section>
 
-    {/* Tabla */}
     <section className={`${card} overflow-hidden`}>
       {products.length === 0 ? <p className="px-6 py-16 text-center text-sm text-[#6b7f70]">{catalog.loading ? 'Sincronizando el catálogo oficial…' : 'Aún no hay productos.'}</p> :
       <div className="relative overflow-x-auto">
@@ -133,7 +131,7 @@ export default function ProductosPage() {
           <thead><tr className="bg-hbl-soft text-[10px] font-bold uppercase tracking-wider text-hbl-deep">
             <th className="w-12 px-4 py-3"><span className="sr-only">Seleccionar</span></th><th className="px-3 py-3">Producto &amp; SKU</th><th className="px-3 py-3">Sabores activos</th><th className="px-3 py-3 text-right">Puntos PV (est.)</th><th className="px-3 py-3 text-right">Precio público</th><th className="px-3 py-3">Stock almacén</th><th className="px-4 py-3 text-center">Tienda web</th>
           </tr></thead>
-          <tbody className="divide-y divide-[#edf2ee]">
+          <tbody ref={bodyRef} className="divide-y divide-[#edf2ee]">
             {rows.map((p) => { const st = stockState(p); const on = p.visible !== false
               return <tr key={p.id} className={`align-middle text-[13px] ${st === 'Agotado' ? 'bg-red-50/60' : st === 'Bajo stock' ? 'bg-amber-50/60' : ''}`}>
                 <td className="px-4 py-3"><input type="checkbox" aria-label={`Seleccionar ${p.name}`} checked={selected.includes(p.id)} onChange={() => toggleSel(p.id)} className="size-4 accent-[#266431]" /></td>
@@ -154,7 +152,6 @@ export default function ProductosPage() {
         {rows.length === 0 && <p className="px-6 py-12 text-center text-sm text-[#6b7f70]">No encontramos productos con esos filtros.</p>}
       </div>}
 
-      {/* Pie: paginación y resumen */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#edf2ee] px-5 py-4 text-xs text-[#6b7f70]">
         <span>Mostrando <b className="text-hbl-deep">{list.length ? (current - 1) * pageSize + 1 : 0} a {Math.min(current * pageSize, list.length)}</b> de {list.length} productos</span>
         <label className="flex items-center gap-2">Mostrar <select value={pageSize} onChange={(e) => setPageSize(Number(e.target.value))} className="h-9 rounded-full bg-[#f2f5f3] px-3 text-xs font-semibold text-hbl-deep outline-none">{PAGE_SIZES.map((n) => <option key={n} value={n}>{n} por pág.</option>)}</select></label>

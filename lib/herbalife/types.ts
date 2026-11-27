@@ -4,7 +4,6 @@ export type CatalogItem = {
   name: string
   categoryId: string
   category: string
-  /** Precio sugerido en Bs; null si la fuente no publica precio. */
   price: number | null
   available: boolean
   flavor?: string

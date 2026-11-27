@@ -16,6 +16,7 @@
 /coverage
 
 # debug
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
@@ -41,4 +42,17 @@ next-env.d.ts
 .DS_Store
 Thumbs.db
 .idea
-.claude/settings.local.json
+
+# python (scripts/*.py)
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# pnpm (este proyecto usa pnpm; no versionar el lock de npm)
+.pnpm-store/
+package-lock.json
+
+# editores
+.vscode/*
+!.vscode/extensions.json

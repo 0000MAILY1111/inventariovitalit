@@ -1,8 +1,3 @@
-/**
- * Textos de "Acerca de la marca". Edita aquí el contenido sin tocar la página.
- * Solo incluye afirmaciones que ya figuran en el diseño de la tienda; completa con datos propios
- * (historia, fundadores, contacto) cuando los tengas.
- */
 export const ABOUT = {
   kicker: 'Acerca de la marca',
   title: 'Impulsando estilos de vida activos y saludables',

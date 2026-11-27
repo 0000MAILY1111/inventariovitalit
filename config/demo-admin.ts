@@ -1,7 +1,3 @@
-/**
- * Datos de DEMOSTRACIÓN del panel de administrador (no hay base de datos todavía).
- * Cuando exista backend, estos valores salen de él. Los números base vienen del diseño del panel.
- */
 export type OrderStatus = 'Entregado' | 'En Proceso' | 'Pendiente'
 
 export type Order = {
@@ -14,7 +10,6 @@ export type Order = {
   status: OrderStatus
   pv: number
   total: number
-  /** true si se registró en esta sesión (suma a las ventas del mes). */
   local?: boolean
 }
 
@@ -31,7 +26,6 @@ export const initialOrders: Order[] = [
   { id: 'ORD-2834', when: 'Hace 3 días, 01:20 PM', client: 'Andrés Quiroga', tier: 'Cliente Preferencial Oro', items: 'Fórmula 1 Batido Vainilla', extra: '+ Herbal Aloe Original', status: 'Entregado', pv: 55, total: 770 },
 ]
 
-/** Cifras base del mes (demostración). Las ventas registradas en la sesión se suman encima. */
 export const BASE = {
   salesMonth: 48250,
   salesDeltaPct: 14.2,
@@ -42,7 +36,6 @@ export const BASE = {
   effectivenessPct: 93.4,
   preferred: 96,
   newThisWeek: 8,
-  /** PV estimado por Bs vendido en una venta de mostrador. */
   pvPerBs: 0.13,
 }
 
@@ -95,5 +88,4 @@ export const DISTRIBUTORS: Distributor[] = [
   { name: 'Verónica Salvatierra', level: 'supervisor', pv: 5200, orders: 21, lastOrder: 'Ayer', spent: 38900 },
 ]
 
-/** Umbral de stock crítico (unidades). */
 export const STOCK_THRESHOLD = 5
