@@ -1,6 +1,8 @@
 export const ROUTES = {
   login: '/login',
   registro: '/registro',
+  recuperar: '/recuperar',
+  restablecer: '/restablecer',
   admin: '/admin',
   adminProductos: '/admin/productos',
   adminPedidos: '/admin/pedidos',
@@ -10,5 +12,6 @@ export const ROUTES = {
   adminConfiguracion: '/admin/configuracion',
   tienda: '/tienda',
   oportunidad: '/oportunidad',
+  perfil: '/perfil',
   acerca: '/acerca',
 } as const

@@ -17,9 +17,12 @@ export async function registrarIngreso(s: { userId: string; ipAddress?: string |
   await db.collection('ingresos').insertOne({ userId: s.userId, fecha: new Date(), ip: s.ipAddress ?? null, navegador: s.userAgent ?? null })
 }
 
-export async function asegurarIndices() {
-  await Promise.all([
+let indices: Promise<void> | undefined
+
+export function asegurarIndices() {
+  indices ??= Promise.all([
     db.collection('clientes').createIndex({ userId: 1 }, { unique: true }),
     db.collection('ingresos').createIndex({ userId: 1, fecha: -1 }),
-  ])
+  ]).then(() => undefined).catch((e) => { indices = undefined; throw e })
+  return indices
 }

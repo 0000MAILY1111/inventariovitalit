@@ -64,4 +64,11 @@ describe('asegurarIndices', () => {
     expect(createIndex).toHaveBeenCalledWith({ userId: 1 }, { unique: true })
     expect(createIndex).toHaveBeenCalledWith({ userId: 1, fecha: -1 })
   })
+
+  it('no vuelve a crear los índices en llamadas posteriores', async () => {
+    await asegurarIndices()
+    await asegurarIndices()
+
+    expect(createIndex).not.toHaveBeenCalled()
+  })
 })

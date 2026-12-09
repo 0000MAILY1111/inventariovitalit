@@ -49,7 +49,7 @@ __pycache__/
 .venv/
 venv/
 
-# pnpm (este proyecto usa pnpm; no versionar el lock de npm)
+# 
 .pnpm-store/
 package-lock.json
 
