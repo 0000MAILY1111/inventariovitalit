@@ -1,10 +1,10 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { Bell, ChevronDown, ClipboardList, LogOut, Menu, PackageX, Plus, Search, TriangleAlert, User } from 'lucide-react'
-import { STOCK_THRESHOLD } from '@/config/demo-admin'
+import { STOCK_THRESHOLD } from '@/config/negocio'
 import { ROUTES } from '@/config/routes'
 import { useInventory } from '@/hooks/use-inventory'
 import { authClient } from '@/lib/auth-client'
@@ -13,7 +13,11 @@ import { ADMIN_NAV } from './sidebar'
 export function Topbar({ onMenu }: { onMenu: () => void }) {
   const router = useRouter()
   const pathname = usePathname()
-  const { query, setQuery, openModal, profile, products, orders } = useInventory()
+  const { query, setQuery, openModal, products, orders } = useInventory()
+  const { data: session } = authClient.useSession()
+  const [montado, setMontado] = useState(false)
+  useEffect(() => setMontado(true), [])
+  const nombre = montado ? session?.user.name : undefined
   const [bell, setBell] = useState(false)
   async function logout() { await authClient.signOut(); router.push(ROUTES.login); router.refresh() }
   const section = ADMIN_NAV.find((n) => ('exact' in n && n.exact ? pathname === n.href : pathname.startsWith(n.href)))?.title ?? 'Resumen'
@@ -49,11 +53,11 @@ export function Topbar({ onMenu }: { onMenu: () => void }) {
       </>}
     </div>
 
-    <button onClick={() => openModal('profile')} aria-label="Editar perfil" className="hidden items-center gap-3 md:flex">
+    <Link href={ROUTES.perfil} aria-label="Ver mi perfil" className="hidden items-center gap-3 md:flex">
       <span className="relative grid size-10 place-items-center rounded-full bg-hbl text-white"><User size={18} /><i className="absolute bottom-0 right-0 size-2.5 rounded-full bg-hbl-lime ring-2 ring-white" /></span>
-      <span className="text-left leading-tight"><b className="block text-[13px] text-hbl-deep">{profile.name}</b><small className="text-[11px] text-[#6b7f70]">{profile.role}</small></span>
+      <span className="text-left leading-tight"><b className="block text-[13px] text-hbl-deep">{nombre ?? 'Mi cuenta'}</b><small className="text-[11px] text-[#6b7f70]">Administrador</small></span>
       <ChevronDown size={15} className="text-[#7c8f82]" />
-    </button>
+    </Link>
     <button onClick={logout} aria-label="Cerrar sesión" title="Cerrar sesión" className="grid size-10 place-items-center rounded-full text-hbl hover:bg-hbl-soft"><LogOut size={18} /></button>
   </header>
 }

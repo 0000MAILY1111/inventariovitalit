@@ -1,11 +1,10 @@
-import { BASE } from '@/config/demo-admin'
 import type { Product } from '@/config/products'
 import type { CatalogItem } from '@/lib/herbalife/types'
+import { estadoTrasStock, type ItemInventario } from './inventory'
 
 export type CatalogGroup = { name: string; category: string; sku: string; skus: string[]; slug: string; price: number; image?: string; flavors: string[]; size?: string }
 
 const TONES = ['rose', 'sage', 'lime', 'mint', 'orange', 'purple']
-const round2 = (n: number) => Math.round(n * 100) / 100
 
 export function hash(s: string) {
   let h = 2166136261
@@ -29,24 +28,50 @@ export function groupCatalog(items: CatalogItem[]): CatalogGroup[] {
   return [...map.values()]
 }
 
-function seedProduct(g: CatalogGroup): Product {
-  const h = hash(g.name + g.sku)
-  const bucket = h % 64
-  const stock = bucket < 3 ? 0 : bucket < 9 ? bucket - 3 || 1 : 6 + ((h >>> 6) % 55)
+const guardadoDe = (g: CatalogGroup, inventario: Map<string, ItemInventario>) => g.skus.map((sku) => inventario.get(sku)).find(Boolean)
+
+function productoDeCatalogo(g: CatalogGroup, inventario: Map<string, ItemInventario>): Product {
+  const guardado = guardadoDe(g, inventario)
+  const stock = guardado?.stock ?? 0
   return {
-    id: hash(g.name) || 1, name: g.name, category: g.category, sku: g.sku, stock, cost: round2(g.price * 0.75), price: g.price,
-    sold: 20 + ((h >>> 12) % 280), status: stock === 0 ? 'Agotado' : 'Disponible', tone: TONES[h % TONES.length],
-    image: g.image, flavors: g.flavors, size: g.size, slug: g.slug, skus: g.skus, pv: round2(g.price * BASE.pvPerBs), visible: true, origin: 'catalog',
+    id: hash(g.name) || 1, name: g.name, category: g.category, sku: g.sku, stock, cost: guardado?.costo ?? 0, price: g.price,
+    sold: 0, status: estadoTrasStock('Disponible', stock), tone: TONES[hash(g.name + g.sku) % TONES.length],
+    image: g.image, flavors: g.flavors, size: g.size, slug: g.slug, skus: g.skus, visible: true, origin: 'catalog',
   }
 }
 
-export function mergeCatalog(current: Product[], groups: CatalogGroup[]): Product[] {
+function productoLocal(item: ItemInventario): Product {
+  return {
+    id: hash(item.nombre + item.sku) || 1, name: item.nombre, category: item.categoria || 'General', sku: item.sku, stock: item.stock, cost: item.costo, price: item.precio,
+    sold: 0, status: estadoTrasStock('Disponible', item.stock), tone: 'sage', visible: true, origin: 'local',
+  }
+}
+
+export function mergeCatalog(current: Product[], groups: CatalogGroup[], inventario: ItemInventario[] = []): Product[] {
+  const guardados = new Map(inventario.map((i) => [i.sku, i]))
   const existing = new Map(current.filter((p) => p.origin === 'catalog').map((p) => [p.name, p]))
   const live = groups.map((g) => {
     const ex = existing.get(g.name)
-    if (!ex) return seedProduct(g)
-    const price = g.price || ex.price
-    return { ...ex, category: g.category, sku: g.sku, skus: g.skus, slug: g.slug, image: g.image, flavors: g.flavors, size: g.size, price, pv: round2(price * BASE.pvPerBs) }
+    if (!ex) return productoDeCatalogo(g, guardados)
+    return { ...ex, category: g.category, sku: g.sku, skus: g.skus, slug: g.slug, image: g.image, flavors: g.flavors, size: g.size, price: g.price || ex.price }
   })
-  return [...current.filter((p) => p.origin === 'local'), ...live]
+  const skusDelCatalogo = new Set(groups.flatMap((g) => g.skus))
+  const locales = current.filter((p) => p.origin === 'local')
+  const skusLocales = new Set(locales.map((p) => p.sku))
+  const guardadosLocales = inventario.filter((i) => !skusDelCatalogo.has(i.sku) && !skusLocales.has(i.sku)).map(productoLocal)
+  return [...locales, ...guardadosLocales, ...live]
+}
+
+export function aplicarInventario(current: Product[], inventario: ItemInventario[]): Product[] {
+  if (!inventario.length) return current
+  const guardados = new Map(inventario.map((i) => [i.sku, i]))
+  const conocidos = new Set<string>()
+  const actualizados = current.map((p) => {
+    const guardado = [p.sku, ...(p.skus ?? [])].map((sku) => guardados.get(sku)).find(Boolean)
+    ;[p.sku, ...(p.skus ?? [])].forEach((sku) => conocidos.add(sku))
+    if (!guardado) return p
+    return { ...p, stock: guardado.stock, cost: guardado.costo, status: estadoTrasStock(p.status === 'Agotado' ? 'Disponible' : p.status, guardado.stock) }
+  })
+  const nuevos = inventario.filter((i) => !conocidos.has(i.sku)).map(productoLocal)
+  return [...nuevos, ...actualizados]
 }

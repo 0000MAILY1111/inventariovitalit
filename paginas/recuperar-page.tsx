@@ -24,7 +24,7 @@ export default function RecuperarPage() {
     const { error: err } = await authClient.requestPasswordReset({ email: email.trim().toLowerCase(), redirectTo: ROUTES.restablecer })
     setBusy(false)
     if (err && err.status !== 400 && err.status !== 404) {
-      setError(err.code === 'INVALID_ORIGIN' ? 'Abre la página desde http://localhost:3000 e intenta de nuevo.' : 'No se pudo enviar la solicitud. Intenta de nuevo en un momento.')
+      setError(err.status === 429 ? 'Demasiadas solicitudes. Espera unos minutos e intenta de nuevo.' : err.code === 'INVALID_ORIGIN' ? 'Abre la página desde http://localhost:3000 e intenta de nuevo.' : 'No se pudo enviar la solicitud. Intenta de nuevo en un momento.')
       return
     }
     setEnviado(true)

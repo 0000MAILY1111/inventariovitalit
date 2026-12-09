@@ -6,7 +6,7 @@ export const statusClass = (status: string) =>
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
 const BOLIVIA_UTC_OFFSET_MS = -4 * 60 * 60 * 1000
 const dos = (n: number) => String(n).padStart(2, '0')
-const enBolivia = (iso: string) => new Date(new Date(iso).getTime() + BOLIVIA_UTC_OFFSET_MS)
+export const enBolivia = (iso: string) => new Date(new Date(iso).getTime() + BOLIVIA_UTC_OFFSET_MS)
 
 export const fechaLarga = (iso: string) => {
   const d = enBolivia(iso)

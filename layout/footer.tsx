@@ -10,7 +10,6 @@ export function Footer() {
     <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
       <span className="flex items-center gap-1.5"><i className={`size-2 rounded-full ${ok ? 'bg-hbl' : loading ? 'animate-pulse bg-[#b4c3b8]' : 'bg-orange-400'}`} /> {ok ? 'Catálogo oficial sincronizado' : loading ? 'Sincronizando catálogo…' : 'Catálogo sin conexión'}</span>
       {updatedAt && <span>Última lectura: {new Date(updatedAt).toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit' })}</span>}
-      <span>Datos de pedidos y clientes: demostración</span>
     </span>
   </footer>
 }

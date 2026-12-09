@@ -42,7 +42,11 @@ export default function LoginPage() {
     if (!user.trim() || !pass) { setError('Ingresa tu correo y contraseña.'); return }
     setError(''); setBusy(true)
     const { data, error: err } = await authClient.signIn.email({ email: user.trim().toLowerCase(), password: pass, rememberMe: remember })
-    if (err || !data) { setBusy(false); setError(err?.code === 'INVALID_ORIGIN' ? 'Abre la página desde http://localhost:3000 e intenta de nuevo.' : 'Correo o contraseña incorrectos.'); return }
+    if (err || !data) {
+      setBusy(false)
+      setError(err?.status === 429 ? 'Demasiados intentos. Espera un minuto e intenta de nuevo.' : err?.code === 'INVALID_ORIGIN' ? 'Abre la página desde http://localhost:3000 e intenta de nuevo.' : 'Correo o contraseña incorrectos.')
+      return
+    }
     router.push(data.user.role === 'admin' ? ROUTES.admin : ROUTES.tienda)
     router.refresh()
   }

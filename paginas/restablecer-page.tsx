@@ -41,6 +41,7 @@ export default function RestablecerPage({ token }: { token: string | null }) {
     setBusy(false)
     if (err) {
       if (err.code === 'INVALID_TOKEN') { setVencido(true); return }
+      if (err.status === 429) { setError('Demasiados intentos. Espera unos minutos e intenta de nuevo.'); return }
       setError(err.message || 'No se pudo cambiar la contraseña. Intenta de nuevo.')
       return
     }

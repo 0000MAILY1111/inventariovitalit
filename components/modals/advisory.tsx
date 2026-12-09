@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { CalendarPlus } from 'lucide-react'
-import type { Advisory } from '@/config/demo-admin'
+import type { Advisory } from '@/config/negocio'
 import { useInventory } from '@/hooks/use-inventory'
 
 function to12h(value: string) {

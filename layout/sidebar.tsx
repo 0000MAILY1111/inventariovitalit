@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Boxes, ClipboardList, Headset, LayoutGrid, Package, Settings, Store, Users, X } from 'lucide-react'
 import { ROUTES } from '@/config/routes'
-import { DISTRIBUTOR_LEVELS } from '@/config/demo-admin'
+import { DISTRIBUTOR_LEVELS } from '@/config/niveles'
 import { useCatalog } from '@/hooks/use-catalog'
 
 export const ADMIN_NAV = [

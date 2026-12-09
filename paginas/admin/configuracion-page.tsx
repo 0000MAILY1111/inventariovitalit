@@ -1,24 +1,32 @@
 'use client'
 
+import { useEffect, useState } from 'react'
+import Link from 'next/link'
 import { RefreshCw } from 'lucide-react'
 import { btnSoft, card, PageHeader } from '@/components/admin/ui'
 import { useCatalog } from '@/hooks/use-catalog'
+import { ROUTES } from '@/config/routes'
 import { useInventory } from '@/hooks/use-inventory'
+import { authClient } from '@/lib/auth-client'
 
 export default function ConfiguracionPage() {
   const { items, categories, loading, error, updatedAt, reload } = useCatalog()
-  const { announce, profile, openModal } = useInventory()
+  const { announce } = useInventory()
+  const { data: session } = authClient.useSession()
+  const [montado, setMontado] = useState(false)
+  useEffect(() => setMontado(true), [])
+  const usuario = montado ? session?.user : undefined
   const ok = !error && items.length > 0
 
   return <>
-    <PageHeader title="Configuración" subtitle="Perfil del distribuidor y estado de las fuentes de datos." />
+    <PageHeader title="Configuración" subtitle="Tu perfil y el estado del catálogo oficial." />
     <div className="grid gap-6 lg:grid-cols-2">
       <section className={`${card} p-6`}>
         <h2 className="text-lg font-bold text-hbl-deep">Perfil</h2>
         <dl className="mt-4 space-y-3 text-sm">
-          {[['Nombre', profile.name], ['Rol', profile.role], ['Negocio', 'Vitalife Nutrición'], ['Mercado', 'Bolivia (BOB)']].map(([k, v]) => <div key={k} className="flex justify-between gap-4 border-b border-[#edf2ee] pb-3 last:border-0"><dt className="text-[#6b7f70]">{k}</dt><dd className="font-semibold text-hbl-deep">{v}</dd></div>)}
+          {[['Nombre', usuario?.name ?? '—'], ['Correo', usuario?.email ?? '—'], ['Rol', 'Administrador'], ['Mercado', 'Bolivia (BOB)']].map(([k, v]) => <div key={k} className="flex justify-between gap-4 border-b border-[#edf2ee] pb-3 last:border-0"><dt className="text-[#6b7f70]">{k}</dt><dd className="font-semibold text-hbl-deep">{v}</dd></div>)}
         </dl>
-        <button onClick={() => openModal('profile')} className={`${btnSoft} mt-5`}>Editar perfil</button>
+        <Link href={ROUTES.perfil} className={`${btnSoft} mt-5`}>Ver mi perfil</Link>
       </section>
 
       <section className={`${card} p-6`}>
@@ -30,10 +38,6 @@ export default function ConfiguracionPage() {
         <button onClick={() => { reload(); announce('Actualizando catálogo…') }} className={`${btnSoft} mt-5`}><RefreshCw size={14} /> Actualizar ahora</button>
       </section>
 
-      <section className={`${card} p-6 lg:col-span-2`}>
-        <h2 className="text-lg font-bold text-hbl-deep">Datos de demostración</h2>
-        <p className="mt-2 text-sm leading-relaxed text-[#6b7f70]">Pedidos, clientes, asesorías y cifras del mes son de ejemplo y se reinician al recargar la página. El inventario y las ventas de mostrador que registres funcionan durante la sesión. Para guardarlos de forma permanente se necesita conectar una base de datos.</p>
-      </section>
     </div>
   </>
 }

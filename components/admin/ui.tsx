@@ -1,4 +1,4 @@
-import type { OrderStatus } from '@/config/demo-admin'
+import type { OrderStatus } from '@/config/negocio'
 
 export const card = 'rounded-2xl border border-[#e3ebe5] bg-white'
 

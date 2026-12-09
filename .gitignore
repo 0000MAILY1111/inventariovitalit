@@ -1,21 +1,44 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
 # dependencies
 /node_modules
 /.pnp
 .pnp.*
+.pnpm-store/
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# lockfile (el proyecto usa pnpm)
+package-lock.json
+yarn.lock
 
 # next.js
 /.next/
 /out/
+next-env.d.ts
 
 # production
 /build
+/dist
 
-# testing
+# testing (vitest)
 /coverage
+/.vitest
+*.lcov
 
-# debug
+# typescript / caches de herramientas
+*.tsbuildinfo
+.eslintcache
+.stylelintcache
+.turbo
+.swc/
+node_modules/.cache
+
+# caché local del catálogo (la copia que va al deploy está en /data y SÍ se sube)
+.cache
+
+# logs
 *.log
 npm-debug.log*
 yarn-debug.log*
@@ -23,7 +46,8 @@ yarn-error.log*
 .pnpm-debug.log*
 
 # env files (secretos: MONGODB_URI, etc.)
-.env*
+.env
+.env.*
 !.env.example
 
 # deploy
@@ -31,17 +55,20 @@ yarn-error.log*
 .netlify
 .render
 
-# typescript
-*.tsbuildinfo
-next-env.d.ts
-
-# caché local del catálogo (la copia que va al deploy está en /data y SÍ se sube)
-.cache
-
-# sistema y editores
+# sistema
 .DS_Store
 Thumbs.db
-.idea
+desktop.ini
+
+# editores
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*.swo
+
+# claude code (configuración local)
+.claude/settings.local.json
 
 # python (scripts/*.py)
 __pycache__/
@@ -49,10 +76,8 @@ __pycache__/
 .venv/
 venv/
 
-# 
-.pnpm-store/
-package-lock.json
-
-# editores
-.vscode/*
-!.vscode/extensions.json
+# temporales y backups
+*.tmp
+*.bak
+*.orig
+*.pem

@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation'
-import { DISTRIBUTOR_LEVELS } from '@/config/demo-admin'
+import { DISTRIBUTOR_LEVELS } from '@/config/niveles'
 import { DistribuidoresView } from '@/paginas/admin/clientes-page'
 
 export function generateStaticParams() {

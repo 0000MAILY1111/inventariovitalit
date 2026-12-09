@@ -4,7 +4,7 @@ import { useAutoAnimate } from '@formkit/auto-animate/react'
 import { useEffect, useMemo, useState } from 'react'
 import { ChevronLeft, ChevronRight, CircleAlert, CircleCheck, Download, Eye, Leaf, PackageX, Pencil, Plus, Power, Search, SlidersHorizontal, Tag, TriangleAlert, Upload, Boxes } from 'lucide-react'
 import { btnPrimary, btnSoft, card } from '@/components/admin/ui'
-import { STOCK_THRESHOLD } from '@/config/demo-admin'
+import { STOCK_THRESHOLD } from '@/config/negocio'
 import type { Product } from '@/config/products'
 import { money } from '@/helpers/format'
 import { useInventory } from '@/hooks/use-inventory'
@@ -129,7 +129,7 @@ export default function ProductosPage() {
       <div className="relative overflow-x-auto">
         <table className="w-full min-w-[960px] text-left">
           <thead><tr className="bg-hbl-soft text-[10px] font-bold uppercase tracking-wider text-hbl-deep">
-            <th className="w-12 px-4 py-3"><span className="sr-only">Seleccionar</span></th><th className="px-3 py-3">Producto &amp; SKU</th><th className="px-3 py-3">Sabores activos</th><th className="px-3 py-3 text-right">Puntos PV (est.)</th><th className="px-3 py-3 text-right">Precio público</th><th className="px-3 py-3">Stock almacén</th><th className="px-4 py-3 text-center">Tienda web</th>
+            <th className="w-12 px-4 py-3"><span className="sr-only">Seleccionar</span></th><th className="px-3 py-3">Producto &amp; SKU</th><th className="px-3 py-3">Sabores activos</th><th className="px-3 py-3 text-right">Precio público</th><th className="px-3 py-3">Stock almacén</th><th className="px-4 py-3 text-center">Tienda web</th>
           </tr></thead>
           <tbody ref={bodyRef} className="divide-y divide-[#edf2ee]">
             {rows.map((p) => { const st = stockState(p); const on = p.visible !== false
@@ -139,7 +139,6 @@ export default function ProductosPage() {
                   <span className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-full bg-[#f2f5f3] text-hbl">{p.image ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={p.image} alt="" loading="lazy" referrerPolicy="no-referrer" className="size-full object-contain" /> : <Leaf size={20} />}</span>
                   <span className="min-w-0"><b className="block max-w-[15rem] text-[15px] leading-snug text-hbl-deep">{p.name}</b><span className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-[#6b7f70]"><span className="rounded-full bg-[#f2f5f3] px-2 py-0.5 font-semibold">SKU #{p.sku}</span><span>{p.category}</span>{p.isNew && <em className="rounded bg-hbl-lime/60 px-1.5 py-0.5 text-[9px] font-bold not-italic text-hbl-deep">NUEVO</em>}</span></span></button></td>
                 <td className="px-3 py-3"><span className="flex max-w-[14rem] flex-wrap gap-1.5">{(p.flavors ?? []).slice(0, 3).map((f) => <span key={f} className="rounded-full bg-amber-50 px-2.5 py-1 text-[11px] text-amber-800">{f}</span>)}{(p.flavors?.length ?? 0) > 3 && <span className="rounded-full bg-[#f2f5f3] px-2.5 py-1 text-[11px] text-[#6b7f70]">+{p.flavors!.length - 3}</span>}{!p.flavors?.length && <span className="text-[11px] text-[#9bb0a1]">{p.size ?? '—'}</span>}</span></td>
-                <td className="whitespace-nowrap px-3 py-3 text-right font-semibold text-hbl-deep">{p.pv?.toFixed(2) ?? '—'} <small className="font-normal text-[#6b7f70]">PV</small></td>
                 <td className="whitespace-nowrap px-3 py-3 text-right"><b className="text-lg text-hbl-deep">{p.price ? money(p.price) : 'Consultar'}</b><small className="block text-[11px] text-[#6b7f70]">Costo dist.: {money(p.cost)}</small></td>
                 <td className="px-3 py-3"><span className="flex items-center gap-3">
                   <span className="min-w-[5.5rem]"><span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-bold ${st === 'En stock' ? 'bg-hbl-soft text-hbl' : st === 'Bajo stock' ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-600'}`}><i className="size-1.5 rounded-full bg-current" />{st}</span>
@@ -168,6 +167,6 @@ export default function ProductosPage() {
         </nav>
       </div>
     </section>
-    <p className="mt-3 text-[11px] text-[#6b7f70]">Catálogo, precios, sabores e imágenes se sincronizan del catálogo oficial. Stock, costo de distribuidor y PV son de demostración (estimados) hasta conectar tu base de datos.</p>
+    <p className="mt-3 text-[11px] text-[#6b7f70]">Catálogo, precios, sabores e imágenes se sincronizan del catálogo oficial. El stock y el costo de distribuidor los registras tú y se guardan en tu base de datos; hasta que los cargues, cada producto aparece con 0.</p>
   </>
 }

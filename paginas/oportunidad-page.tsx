@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { ArrowRight, BadgeCheck, Calculator, GraduationCap, Headset, Info, MessageSquare, Package, ShieldCheck, TrendingUp, Truck, UserPlus } from 'lucide-react'
 import { Reveal } from '@/components/ui/animated'
-import { DISTRIBUTOR_LEVELS } from '@/config/demo-admin'
+import { DISTRIBUTOR_LEVELS } from '@/config/niveles'
 import { ROUTES } from '@/config/routes'
 import { useAdvisor } from '@/hooks/use-advisor'
 

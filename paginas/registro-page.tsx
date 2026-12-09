@@ -82,6 +82,7 @@ export default function RegistroPage() {
     })
     setBusy(false)
     if (error) {
+      if (error.status === 429) { setErrors({ form: 'Demasiados intentos. Espera unos minutos e intenta de nuevo.' }); return }
       const exists = /exist|already|registrad/i.test(`${error.code ?? ''} ${error.message ?? ''}`)
       setErrors(exists ? { correo: 'Ya existe una cuenta con ese correo.' } : { form: error.code === 'INVALID_ORIGIN' ? 'Abre la página desde la dirección configurada (por ejemplo http://localhost:3000) e intenta de nuevo.' : error.message || 'No se pudo crear la cuenta. Intenta de nuevo.' })
       return
