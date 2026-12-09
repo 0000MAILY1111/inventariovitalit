@@ -14,3 +14,4 @@ export function AuthBackground({ children }: { children: ReactNode }) {
     {children}
   </main>
 }
+

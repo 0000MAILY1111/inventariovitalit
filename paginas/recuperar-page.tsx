@@ -55,3 +55,4 @@ export default function RecuperarPage() {
     </motion.section>
   </AuthBackground>
 }
+

@@ -81,3 +81,4 @@ export default function RestablecerPage({ token }: { token: string | null }) {
     </motion.section>
   </AuthBackground>
 }
+
