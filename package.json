@@ -8,9 +8,8 @@
     "build": "next build",
     "start": "next start",
     "test": "vitest",
-    "test:run": "vitest run",
-    "hash-password": "node scripts/hash-password.mjs",
-    "set-password": "node scripts/set-password.mjs"
+    "test:run": "vitest run"
+    
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",

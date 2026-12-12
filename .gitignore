@@ -15,6 +15,7 @@ yarn.lock
 
 # next.js
 /.next/
+/.next-*/
 /out/
 next-env.d.ts
 
@@ -67,8 +68,6 @@ desktop.ini
 *.swp
 *.swo
 
-# claude code (configuración local)
-.claude/settings.local.json
 
 # python (scripts/*.py)
 __pycache__/
@@ -81,3 +80,7 @@ venv/
 *.bak
 *.orig
 *.pem
+.chk-tmp*
+.env
+.env.*
+.env.example
