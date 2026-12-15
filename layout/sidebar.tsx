@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Boxes, ClipboardList, Headset, LayoutGrid, Package, Settings, Store, Users, X } from 'lucide-react'
+import { Boxes, ClipboardList, Headset, LayoutGrid, Package, Settings, Store, UserCog, Users, UtensilsCrossed, Building2, X } from 'lucide-react'
 import { ROUTES } from '@/config/routes'
 import { DISTRIBUTOR_LEVELS } from '@/config/niveles'
 import { useCatalog } from '@/hooks/use-catalog'
@@ -17,6 +17,12 @@ export const ADMIN_NAV = [
   { label: 'Configuración', title: 'Configuración', href: ROUTES.adminConfiguracion, icon: Settings },
 ] as const
 
+export const CLUB_NAV = [
+  { section: 'Club', label: 'Gestión de Clubes', title: 'Gestión de Clubes', href: ROUTES.adminClubes, icon: Building2 },
+  { section: 'Clientes', label: 'Gestión de Clientes', title: 'Gestión de Clientes', href: ROUTES.adminGestionClientes, icon: UserCog },
+  { section: 'Consumos', label: 'Gestión de Consumos', title: 'Gestión de Consumos', href: ROUTES.adminConsumos, icon: UtensilsCrossed },
+] as const
+
 const CLIENT_SUBNAV = [
   { label: 'Clientes', href: ROUTES.adminClientes },
   ...DISTRIBUTOR_LEVELS.map((l) => ({ label: l.nav, href: `${ROUTES.adminClientes}/${l.slug}` })),
@@ -26,6 +32,14 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
   const pathname = usePathname()
   const { items, loading, error, updatedAt } = useCatalog()
   const synced = !error && items.length > 0
+
+  const clubGroups = CLUB_NAV.map(({ section, label, href, icon: Icon }) => {
+    const on = pathname.startsWith(href)
+    return <div key={href}>
+      <div className="px-2 pb-1 pt-5 text-[10px] font-bold uppercase tracking-widest text-white/55">{section}</div>
+      <Link href={href} onClick={onClose} aria-current={on ? 'page' : undefined} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium transition ${on ? 'bg-white/15 text-white' : 'text-white/85 hover:bg-white/10'}`}><Icon size={18} className={on ? 'text-hbl-lime' : ''} /> {label}</Link>
+    </div>
+  })
 
   return <>
     {open && <div className="fixed inset-0 z-30 bg-black/40 lg:hidden" onClick={onClose} aria-hidden />}
@@ -48,6 +62,7 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
           if (href !== ROUTES.adminClientes) return link
           return <div key={href}>{link}{on && <div className="ml-6 mt-1 space-y-0.5 border-l border-white/20 pl-3">{CLIENT_SUBNAV.map((c) => { const active = pathname === c.href; return <Link key={c.href} href={c.href} onClick={onClose} aria-current={active ? 'page' : undefined} className={`block rounded-lg px-3 py-2 text-[12.5px] font-medium transition ${active ? 'bg-white/15 text-hbl-lime' : 'text-white/75 hover:bg-white/10'}`}>{c.label}</Link> })}</div>}</div>
         })}
+        {clubGroups}
         <div className="px-2 pb-1 pt-5 text-[10px] font-bold uppercase tracking-widest text-white/55">Tienda</div>
         <Link href={ROUTES.tienda} onClick={onClose} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium text-white/85 hover:bg-white/10"><Store size={18} /> Ver tienda en línea</Link>
       </nav>

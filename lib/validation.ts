@@ -23,3 +23,15 @@ const itemInventarioSchema = z.object({
 })
 
 export const inventarioSchema = z.array(itemInventarioSchema).min(1, 'No hay productos para guardar.').max(500, 'Máximo 500 productos por solicitud.')
+
+export const clienteClubSchema = z.object({
+  nombre: z.string().trim().min(1, 'Ingresa el nombre del cliente.').max(120, 'El nombre es demasiado largo.'),
+  telefono: z.string().trim().min(1, 'Ingresa el teléfono.').regex(/^[+\d][\d\s-]{6,19}$/, 'Ingresa un teléfono válido.'),
+  carnet: z.string().trim().max(20, 'El carnet es demasiado largo.').regex(/^[\p{L}\d-]*$/u, 'El carnet solo admite letras, números y guiones.').optional(),
+})
+
+export const consumoSchema = z.object({
+  clienteId: z.string().trim().min(1, 'Selecciona un cliente.'),
+  productoId: z.string().trim().min(1, 'Selecciona un producto.'),
+  cantidad: z.number({ error: 'La cantidad debe ser un número.' }).int('La cantidad debe ser un número entero.').min(1, 'La cantidad mínima es 1.').max(99, 'La cantidad máxima es 99.'),
+})

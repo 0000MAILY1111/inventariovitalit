@@ -1,0 +1,25 @@
+export type ProductoClub = { id: string; nombre: string; medida: string; precio: number }
+
+export const LISTA_PRECIOS_CLUB: readonly ProductoClub[] = [
+  { id: 'formula-1', nombre: 'Fórmula 1 – Mezcla Nutricional Proteica en Polvo', medida: 'A1', precio: 12 },
+  { id: 'formula-1-nutrisoup', nombre: 'Fórmula 1 NutriSoup – Pollo y Legumbres', medida: 'A1', precio: 13 },
+  { id: 'pdm', nombre: 'PDM – Protein Drink Mix', medida: 'A1', precio: 15 },
+  { id: 'ppp', nombre: 'PPP – Proteína Natural', medida: 'A2', precio: 13 },
+  { id: 'crocante-proteina', nombre: 'Crocante de Proteína', medida: 'A1', precio: 8 },
+  { id: 'beverage-mix', nombre: 'Beverage Mix – Mezcla de Frutas', medida: '1 medida', precio: 18 },
+  { id: 'barra-proteina', nombre: 'Barra de Proteína – Vainilla con Almendras', medida: '1 unidad', precio: 29 },
+  { id: 'h24-rebuild', nombre: 'H24 Rebuild Strength – Chocolate', medida: '1 medida', precio: 21 },
+  { id: 'h24-cr7', nombre: 'H24 CR-7 – Bebida Hidratante Acai', medida: '1 medida', precio: 11 },
+  { id: 'aloe-concentrado', nombre: 'Herbal Aloe Concentrado', medida: '1 tapa', precio: 7 },
+  { id: 'te-htc', nombre: 'Té Concentrado de Hierbas (HTC) 102 gr', medida: 'B1', precio: 12 },
+  { id: 'te-chai', nombre: 'Té Concentrado de Hierbas CHAI 51 gr', medida: 'B1', precio: 12 },
+  { id: 'nrg', nombre: 'NRG – Té Guaraná Energético', medida: 'B1', precio: 12 },
+  { id: 'te-kalm', nombre: 'Té Kalm Infusión', medida: 'B2', precio: 10 },
+  { id: 'colageno', nombre: 'Bebida de Colágeno en Polvo – Limonada Rosada', medida: '1 medida', precio: 22 },
+  { id: 'fibra-activa', nombre: 'Fibra Activa – Manzana', medida: 'A2', precio: 19 },
+  { id: 'herbalife-pro', nombre: 'Herbalife PRO – Sistema Inmune', medida: '1 medida', precio: 19 },
+  { id: 'liftoff', nombre: 'LiftOff – Granada Frutilla / Naranja', medida: '1 sobre', precio: 29 },
+  { id: 'golden-beverage', nombre: 'Golden Beverage – Piña, limón, cúrcuma, jengibre', medida: '1 sobre', precio: 27 },
+  { id: 'beta-heart', nombre: 'Beta Heart', medida: '1 medida', precio: 13 },
+  { id: 'consumo-basico', nombre: 'Consumo Básico: Aloe + Té + Batido', medida: 'Combo', precio: 40 },
+]

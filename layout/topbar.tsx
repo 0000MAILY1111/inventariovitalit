@@ -8,7 +8,7 @@ import { STOCK_THRESHOLD } from '@/config/negocio'
 import { ROUTES } from '@/config/routes'
 import { useInventory } from '@/hooks/use-inventory'
 import { authClient } from '@/lib/auth-client'
-import { ADMIN_NAV } from './sidebar'
+import { ADMIN_NAV, CLUB_NAV } from './sidebar'
 
 export function Topbar({ onMenu }: { onMenu: () => void }) {
   const router = useRouter()
@@ -20,7 +20,9 @@ export function Topbar({ onMenu }: { onMenu: () => void }) {
   const nombre = montado ? session?.user.name : undefined
   const [bell, setBell] = useState(false)
   async function logout() { await authClient.signOut(); router.push(ROUTES.login); router.refresh() }
-  const section = ADMIN_NAV.find((n) => ('exact' in n && n.exact ? pathname === n.href : pathname.startsWith(n.href)))?.title ?? 'Resumen'
+  const section = [...ADMIN_NAV, ...CLUB_NAV].find((n) => ('exact' in n && n.exact ? pathname === n.href : pathname.startsWith(n.href)))?.title ?? 'Resumen'
+
+  const enClub = CLUB_NAV.some((n) => pathname.startsWith(n.href))
 
   const out = products.filter((p) => p.stock === 0)
   const low = products.filter((p) => p.stock > 0 && p.stock <= STOCK_THRESHOLD)
@@ -38,8 +40,10 @@ export function Topbar({ onMenu }: { onMenu: () => void }) {
       <Search size={15} className="shrink-0" />
       <input aria-label="Buscar productos" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') router.push(ROUTES.adminProductos) }} placeholder="Buscar productos, SKU, órdenes..." className="w-full min-w-0 bg-transparent text-[13px] text-hbl-deep outline-none placeholder:text-[#8da093]" />
     </label>
-    <button onClick={() => openModal('add')} className="hidden items-center gap-2 rounded-full bg-hbl px-5 py-2.5 text-[13px] font-bold text-white hover:bg-hbl-dark sm:flex"><Plus size={16} /> Nuevo Producto</button>
-    <button onClick={() => openModal('add')} aria-label="Nuevo producto" className="grid size-10 place-items-center rounded-full bg-hbl text-white sm:hidden"><Plus size={18} /></button>
+    {!enClub && <>
+      <button onClick={() => openModal('add')} className="hidden items-center gap-2 rounded-full bg-hbl px-5 py-2.5 text-[13px] font-bold text-white hover:bg-hbl-dark sm:flex"><Plus size={16} /> Nuevo Producto</button>
+      <button onClick={() => openModal('add')} aria-label="Nuevo producto" className="grid size-10 place-items-center rounded-full bg-hbl text-white sm:hidden"><Plus size={18} /></button>
+    </>}
 
     <div className="relative">
       <button aria-label={`Notificaciones${alerts.length ? ` (${alerts.length})` : ''}`} aria-expanded={bell} onClick={() => setBell((b) => !b)} className="relative grid size-10 place-items-center rounded-full text-hbl hover:bg-hbl-soft"><Bell size={19} />{alerts.length > 0 && <i className="absolute right-2.5 top-2.5 size-2 rounded-full bg-red-500 ring-2 ring-white" />}</button>
