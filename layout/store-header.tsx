@@ -61,6 +61,7 @@ export function StoreHeader() {
             <div className="flex items-center justify-between border-t border-[#e6f3ec] pt-3 text-sm"><span className="text-[#4f7a62]">Total</span><b className="text-[#0a5b31]">{money(total)}</b></div>
             <div className="mt-3 flex gap-2"><button onClick={clear} className="flex-1 rounded-full border border-[#cfe9db] py-2 text-xs font-semibold text-[#4f7a62]">Vaciar</button><button onClick={() => contactAdvisor([
               'Hola, quisiera realizar el siguiente pedido:',
+              ...(sesion ? [`Cliente: ${sesion.user.name}`] : []),
               '',
               ...items.map((it) => `• ${it.name}${[it.flavor, it.size].filter(Boolean).length ? ` (${[it.flavor, it.size].filter(Boolean).join(' · ')})` : ''} x${it.qty} — ${money(it.price * it.qty)}`),
               '',
