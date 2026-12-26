@@ -1,6 +1,7 @@
 import Link from 'next/link'
-import { ChevronDown, UserPlus, Users } from 'lucide-react'
+import { UserPlus, Users } from 'lucide-react'
 import { HerbalifeLogo } from '@/components/brand-logo'
+import { RegionSelector } from '@/components/region-selector'
 import { Reveal } from '@/components/ui/animated'
 import { ROUTES } from '@/config/routes'
 
@@ -8,9 +9,12 @@ const HERO_IMAGE: string | null = null
 
 export default function BienvenidaPage() {
   return <div className="flex min-h-screen flex-col bg-white text-hbl-deep">
-    <header className="flex h-[52px] items-center justify-between border-b border-[#edf2ee] px-6">
-      <Link href={ROUTES.tienda} aria-label="Herbalife"><HerbalifeLogo className="h-7" /></Link>
-      <span className="flex items-center gap-1.5 text-[11px] text-[#3d4f43]">Bolivia - Español <ChevronDown size={12} /></span>
+    <header className="flex min-h-[64px] flex-wrap items-center justify-between border-b border-[#edf2ee]">
+      <Link href={ROUTES.tienda} aria-label="Herbalife — Distribuidor Independiente" className="flex flex-col gap-1 px-6 py-3">
+        <HerbalifeLogo className="h-7" />
+        <small className="text-[8px] font-semibold uppercase tracking-widest text-[#4f7a62]">Distribuidor Independiente</small>
+      </Link>
+      <div className="contents [&>div>button]:mr-6"><RegionSelector /></div>
     </header>
 
     <main>
@@ -38,7 +42,7 @@ export default function BienvenidaPage() {
       </section>
     </main>
 
-    <footer className="mt-auto flex justify-center border-t border-[#edf2ee] py-8"><HerbalifeLogo className="h-8" /></footer>
+    <footer className="mt-auto flex flex-col items-center gap-1 border-t border-[#edf2ee] py-8"><HerbalifeLogo className="h-8" /><small className="text-[9px] font-semibold uppercase tracking-widest text-[#4f7a62]">Distribuidor Independiente</small></footer>
   </div>
 }
 
