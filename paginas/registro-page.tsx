@@ -115,13 +115,13 @@ export default function RegistroPage() {
           <h1 className="mt-3 text-[15px] font-bold">Crea tu cuenta y vive tu mejor vida</h1>
           <p className="mt-1.5 text-xs leading-relaxed text-[#6b7f70]">Accede a productos de nutrición premium, asesoría personalizada y beneficios exclusivos en Bolivia.</p>
 
-          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+          {/* <div className="mt-5 grid gap-3 sm:grid-cols-2">
             <button type="button" className="flex h-11 items-center justify-center gap-2 rounded-full border border-[#dfe7e1] bg-white text-xs font-semibold hover:bg-[#f6f9f7]"><svg aria-hidden width="16" height="16" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z" /><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z" /><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z" /><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.9 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z" /></svg> Continuar con Google</button>
             <button type="button" className="flex h-11 items-center justify-center gap-2 rounded-full border border-[#dfe7e1] bg-white text-xs font-semibold hover:bg-[#f6f9f7]"><Network size={16} className="text-hbl" /> ID Herbalife</button>
           </div>
-          <div className="my-5 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-wider text-[#6b7f70]"><i className="h-px flex-1 bg-[#e3ebe5]" />O completa tus datos<i className="h-px flex-1 bg-[#e3ebe5]" /></div>
+          <div className="my-5 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-wider text-[#6b7f70]"><i className="h-px flex-1 bg-[#e3ebe5]" />O completa tus datos<i className="h-px flex-1 bg-[#e3ebe5]" /></div> */}
 
-          <form onSubmit={submit} noValidate className="space-y-4">
+          <form onSubmit={submit} noValidate className="mt-5 space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <Field id="nombre" title="Nombre(s) *" icon={<User size={15} />} error={errors.nombre}><input id="nombre" autoComplete="given-name" value={f.nombre} onChange={set('nombre')} placeholder="Ej. Mariana" className={input} /></Field>
               <Field id="apellidos" title="Apellidos *" icon={<BadgeCheck size={15} />} error={errors.apellidos}><input id="apellidos" autoComplete="family-name" value={f.apellidos} onChange={set('apellidos')} placeholder="Ej. Flores Vargas" className={input} /></Field>

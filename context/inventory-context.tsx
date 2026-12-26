@@ -23,7 +23,7 @@ type InventoryContextValue = {
   cycleFilter: () => void
   categories: string[]
   catalog: { ready: boolean; loading: boolean; error: string; updatedAt: number | null }
-  hiddenNames: string[]
+  hiddenSkus: string[]
   setVisibility: (ids: number[], visible: boolean) => void
   bulk: { ids: number[]; mode: BulkMode } | null
   openBulk: (ids: number[], mode: BulkMode) => void
@@ -141,7 +141,7 @@ export function InventoryProvider({ children }: { children: React.ReactNode }) {
   }, [catalogState.items, reemplazar])
 
   const categories = useMemo(() => [...new Set(products.map((p) => p.category))].sort((a, b) => a.localeCompare(b, 'es')), [products])
-  const hiddenNames = useMemo(() => products.filter((p) => p.visible === false).map((p) => p.name), [products])
+  const hiddenSkus = useMemo(() => products.filter((p) => p.visible === false).flatMap((p) => p.skus ?? [p.sku]), [products])
 
   const filtered = useMemo(() => {
     const q = query.toLowerCase()
@@ -310,7 +310,7 @@ export function InventoryProvider({ children }: { children: React.ReactNode }) {
     products, filtered, query, setQuery, filter, totalUnits, inventoryValue,
     setFilter,
     cycleFilter: () => setFilter((f) => { const all = ['Todos', ...categories]; return all[(all.indexOf(f) + 1) % all.length] }),
-    categories, hiddenNames, setVisibility, bulk, bulkAdjust, setStock,
+    categories, hiddenSkus, setVisibility, bulk, bulkAdjust, setStock,
     openBulk: (ids, mode) => { setBulk({ ids, mode }); setModal('bulk') },
     catalog: { ready: catalogState.items.length > 0, loading: catalogState.loading, error: catalogState.error, updatedAt: catalogState.updatedAt },
     modal, openModal: setModal, closeModal: () => setModal(null),

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { Search, ShoppingBag, Trash2, Truck, User, Headphones } from 'lucide-react'
+import { Search, ShoppingBag, Trash2, Truck, User, Headphones, X } from 'lucide-react'
 import { ROUTES } from '@/config/routes'
 import { useCart } from '@/context/cart-context'
 import { money } from '@/helpers/format'
@@ -19,6 +19,8 @@ const NAV: { label: string; href?: string; match?: string }[] = [
   { label: 'Acerca de la marca', href: ROUTES.acerca, match: ROUTES.acerca },
 ]
 
+const CONFETI = ['#0a5b31', '#b3f03b', '#5cc84a', '#ffc83d', '#ff6f61', '#4db6ff']
+
 export function StoreHeader() {
   const router = useRouter()
   const pathname = usePathname()
@@ -26,11 +28,34 @@ export function StoreHeader() {
   const { query, setQuery, announce } = useInventory()
   const { items, count, total, remove, clear } = useCart()
   const [open, setOpen] = useState(false)
+  const [confirmando, setConfirmando] = useState(false)
+  const [segundos, setSegundos] = useState(5)
   const { data: session } = authClient.useSession()
   const [montado, setMontado] = useState(false)
   useEffect(() => setMontado(true), [])
   const sesion = montado ? session : null
   const nombre = sesion?.user.name.split(' ')[0]
+
+  function enviarPedido(mismaPestana = false) {
+    contactAdvisor([
+      'Hola, quisiera realizar el siguiente pedido:',
+      ...(sesion ? [`Cliente: ${sesion.user.name}`] : []),
+      '',
+      ...items.map((it) => `• ${it.name}${[it.flavor, it.size].filter(Boolean).length ? ` (${[it.flavor, it.size].filter(Boolean).join(' · ')})` : ''} x${it.qty} — ${money(it.price * it.qty)}`),
+      '',
+      `Total: ${money(total)}`,
+    ].join('\n'), mismaPestana)
+    setConfirmando(false)
+  }
+
+  useEffect(() => {
+    if (!confirmando) return
+    const temporizador = window.setTimeout(() => {
+      if (segundos > 1) setSegundos(segundos - 1)
+      else enviarPedido(true)
+    }, 1000)
+    return () => window.clearTimeout(temporizador)
+  }, [confirmando, segundos])
 
   return <header className="bg-white">
     <div className="flex items-center justify-between gap-3 bg-[#0a5b31] px-4 py-2 text-[10px] font-semibold text-white md:px-8">
@@ -59,14 +84,7 @@ export function StoreHeader() {
               <b className="text-[#0a5b31]">{money(it.price * it.qty)}</b>
               <button aria-label="Quitar" onClick={() => remove(i)} className="text-[#a5bdb0] hover:text-red-500"><Trash2 size={14} /></button></li>)}</ul>
             <div className="flex items-center justify-between border-t border-[#e6f3ec] pt-3 text-sm"><span className="text-[#4f7a62]">Total</span><b className="text-[#0a5b31]">{money(total)}</b></div>
-            <div className="mt-3 flex gap-2"><button onClick={clear} className="flex-1 rounded-full border border-[#cfe9db] py-2 text-xs font-semibold text-[#4f7a62]">Vaciar</button><button onClick={() => contactAdvisor([
-              'Hola, quisiera realizar el siguiente pedido:',
-              ...(sesion ? [`Cliente: ${sesion.user.name}`] : []),
-              '',
-              ...items.map((it) => `• ${it.name}${[it.flavor, it.size].filter(Boolean).length ? ` (${[it.flavor, it.size].filter(Boolean).join(' · ')})` : ''} x${it.qty} — ${money(it.price * it.qty)}`),
-              '',
-              `Total: ${money(total)}`,
-            ].join('\n'))} className="flex-1 rounded-full bg-[#0a5b31] py-2 text-xs font-bold text-white">Finalizar orden</button></div>
+            <div className="mt-3 flex gap-2"><button onClick={clear} className="flex-1 rounded-full border border-[#cfe9db] py-2 text-xs font-semibold text-[#4f7a62]">Vaciar</button><button onClick={() => { setOpen(false); setSegundos(5); setConfirmando(true) }} className="flex-1 rounded-full bg-[#0a5b31] py-2 text-xs font-bold text-white">Finalizar orden</button></div>
           </>}
         </div>}
       </div>
@@ -80,5 +98,18 @@ export function StoreHeader() {
         return <Link key={label} href={href} aria-current={on ? 'page' : undefined} className={`shrink-0 rounded-full px-5 py-2 text-xs ${on ? 'bg-[#0a5b31] font-bold text-white' : 'font-medium text-[#315c45] hover:bg-[#f7f7f7]'}`}>{label}</Link>
       })}
     </nav>
+    {confirmando && <div className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4" onClick={() => setConfirmando(false)} onKeyDown={(e) => { if (e.key === 'Escape') setConfirmando(false) }}>
+      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+        {Array.from({ length: 70 }, (_, i) => <i key={i} className="confeti" style={{ left: `${(i * 37) % 100}%`, background: CONFETI[i % CONFETI.length], animationDelay: `${(i % 14) * 0.15}s`, animationDuration: `${2.4 + (i % 5) * 0.35}s` }} />)}
+      </div>
+      <div role="alertdialog" aria-modal="true" aria-labelledby="pedido-titulo" aria-describedby="pedido-texto" onClick={(e) => e.stopPropagation()} className="celebracion relative w-full max-w-sm rounded-2xl bg-white p-6 text-center shadow-xl">
+        <button onClick={() => setConfirmando(false)} aria-label="Cerrar" className="absolute right-3 top-3 text-[#a5bdb0] hover:text-[#0a5b31]"><X size={18} /></button>
+        <span className="mx-auto grid size-14 place-items-center rounded-full bg-[#b3f03b] text-[#0a5b31]"><Truck size={26} /></span>
+        <h2 id="pedido-titulo" className="mt-4 text-lg font-extrabold text-[#0a5b31]">¡Tu pedido está en camino!</h2>
+        <p id="pedido-texto" className="mt-2 text-xs leading-relaxed text-[#4f7a62]">No olvides enviar tu pedido por WhatsApp para finalizar tu orden, conectarte con un asesor nutricional y completar tu compra.</p>
+        <button autoFocus onClick={() => enviarPedido()} className="mt-5 w-full rounded-full bg-[#0a5b31] py-3 text-xs font-bold text-white">Enviar pedido por WhatsApp</button>
+        <p className="mt-2 text-[11px] text-[#6a8777]">Te llevaremos a WhatsApp en {segundos} s</p>
+      </div>
+    </div>}
   </header>
 }

@@ -4,14 +4,21 @@ import type { CatalogItem } from '@/lib/herbalife/types'
 import { aplicarInventario, groupCatalog, mergeCatalog } from './catalog-products'
 
 const item = (over: Partial<CatalogItem>): CatalogItem => ({ slug: 's', sku: '0001', name: 'Batido', category: 'Control de Peso', price: 320, available: true, ...over }) as CatalogItem
-const grupos = () => groupCatalog([item({ sku: '0001', slug: 'batido-vainilla', flavor: 'Vainilla' }), item({ sku: '0002', slug: 'batido-choco', flavor: 'Chocolate' }), item({ sku: '0100', name: 'Té', slug: 'te', price: 195 })])
+const grupos = () => groupCatalog([item({ sku: '0001', slug: 'batido-vainilla', flavor: 'Vainilla' }), item({ sku: '0100', name: 'Té', slug: 'te', price: 195 })])
 
 describe('groupCatalog', () => {
-  it('une los sabores de un mismo producto', () => {
-    const [batido] = grupos()
+  it('pone cada sabor y presentación en su propia fila, con su precio', () => {
+    const tes = groupCatalog([
+      item({ sku: '1638', name: 'Té', flavor: 'Chai', size: '51 g', price: 305 }),
+      item({ sku: '0106', name: 'Té', flavor: 'Original', size: '102 g', price: 533 }),
+      item({ sku: '0188', name: 'Té', flavor: 'Limón', size: '102 g', price: 533 }),
+    ])
 
-    expect(batido.skus).toEqual(['0001', '0002'])
-    expect(batido.flavors).toEqual(['Vainilla', 'Chocolate'])
+    expect(tes.map((g) => [g.name, g.price, g.skus])).toEqual([['Té · Chai · 51 g', 305, ['1638']], ['Té · Original · 102 g', 533, ['0106']], ['Té · Limón · 102 g', 533, ['0188']]])
+  })
+
+  it('no repite un código y deja el nombre tal cual si solo hay una presentación', () => {
+    expect(groupCatalog([item({ flavor: 'Vainilla' }), item({ flavor: 'Vainilla' })]).map((g) => g.name)).toEqual(['Batido'])
   })
 })
 
@@ -29,8 +36,8 @@ describe('mergeCatalog — inventario que empieza en 0', () => {
     expect(batido).toMatchObject({ name: 'Batido', price: 320, category: 'Control de Peso', origin: 'catalog' })
   })
 
-  it('aplica el stock y el costo guardados, aunque estén en otro sabor del producto', () => {
-    const productos = mergeCatalog([], grupos(), [{ sku: '0002', nombre: 'Batido', stock: 12, costo: 240, precio: 320 }])
+  it('aplica el stock y el costo guardados por código', () => {
+    const productos = mergeCatalog([], grupos(), [{ sku: '0001', nombre: 'Batido', stock: 12, costo: 240, precio: 320 }])
 
     expect(productos.find((p) => p.name === 'Batido')).toMatchObject({ stock: 12, cost: 240, status: 'Disponible' })
     expect(productos.find((p) => p.name === 'Té')).toMatchObject({ stock: 0 })
@@ -103,5 +110,15 @@ describe('aplicarInventario', () => {
     const dos = aplicarInventario(una, inv)
 
     expect(dos.filter((p) => p.sku === 'MIO-9')).toHaveLength(1)
+  })
+})
+
+describe('mergeCatalog — el inventario guardado llega antes que el catálogo', () => {
+  it('no duplica los productos del catálogo', () => {
+    const guardado = [{ sku: '0001', nombre: 'Batido', stock: 5, costo: 200, precio: 320, origen: 'catalog' as const }]
+    const productos = mergeCatalog(aplicarInventario([], guardado), grupos(), guardado)
+
+    expect(productos).toHaveLength(2)
+    expect(productos.find((p) => p.name === 'Batido')).toMatchObject({ stock: 5, cost: 200, origin: 'catalog' })
   })
 })

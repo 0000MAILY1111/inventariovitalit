@@ -18,9 +18,9 @@ const SORTS = ['Destacado', 'Precio: menor a mayor', 'Precio: mayor a menor', 'N
 
 export default function TiendaPage() {
   const { items: allItems, categories, loading, error, updatedAt, reload } = useCatalog()
-  const { query, announce, hiddenNames } = useInventory()
+  const { query, announce, hiddenSkus } = useInventory()
   const contactAdvisor = useAdvisor()
-  const items = useMemo(() => allItems.filter((i) => !hiddenNames.includes(i.name)), [allItems, hiddenNames])
+  const items = useMemo(() => allItems.filter((i) => !hiddenSkus.includes(i.sku)), [allItems, hiddenSkus])
   const params = useSearchParams()
   const urlCategory = params.get('categoria') ?? 'todos'
   const [category, setCategory] = useState(urlCategory)

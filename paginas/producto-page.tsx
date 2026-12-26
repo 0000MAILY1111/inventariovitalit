@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { ArrowLeft, ArrowRight, BadgeCheck, Check, ChevronDown, ExternalLink, FlaskConical, Heart, Leaf, MessageSquare, Minus, Plus, Share2, ShieldCheck, ShoppingBag, Truck, UserRound } from 'lucide-react'
+import { Bike, ArrowLeft, ArrowRight, BadgeCheck, Check, ChevronDown, ExternalLink, FlaskConical, Heart, Leaf, MessageSquare, Minus, Plus, Share2, ShieldCheck, ShoppingBag, Truck, UserRound } from 'lucide-react'
 import { ProductArt } from '@/components/store/product-art'
 import { ROUTES } from '@/config/routes'
 import { useCart } from '@/context/cart-context'
@@ -20,11 +20,11 @@ export default function ProductoPage({ slug }: { slug: string }) {
 }
 
 function Detail({ product }: { product: ProductDetail }) {
-  const { announce, hiddenNames } = useInventory()
+  const { announce, hiddenSkus } = useInventory()
   const contactAdvisor = useAdvisor()
   const { add } = useCart()
   const { items: allItems } = useCatalog()
-  const items = allItems.filter((i) => !hiddenNames.includes(i.name))
+  const items = allItems.filter((i) => !hiddenSkus.includes(i.sku))
   const [qty, setQty] = useState(1)
   const [thumb, setThumb] = useState(0)
   const [tab, setTab] = useState(0)
@@ -116,7 +116,7 @@ function Detail({ product }: { product: ProductDetail }) {
         </div>
         <button onClick={() => contactAdvisor(`Hola, quisiera asesoría sobre ${product.name}${product.size ? ' (' + product.size + ')' : ''}. ${window.location.href}`)} className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-[#d6f3e3] py-3 text-xs font-bold text-[#0a5b31]"><MessageSquare size={14} /> Consultar con mi Asesor Nutricional</button>
 
-        <ul className="mt-5 space-y-2 rounded-xl bg-[#f7f7f7] p-4 text-[11px] text-[#4f7a62]"><li className="flex items-center gap-2"><Truck size={13} className="text-[#0a5b31]" /> Envío garantizado a toda Bolivia en 24–48 horas.</li><li className="flex items-center gap-2"><UserRound size={13} className="text-[#0a5b31]" /> Asesoría personalizada 1 a 1 sin costo con tu distribuidor.</li><li className="flex items-center gap-2"><BadgeCheck size={13} className="text-[#0a5b31]" /> Datos del producto sincronizados con el catálogo oficial.</li></ul>
+        <ul className="mt-5 space-y-2 rounded-xl bg-[#f7f7f7] p-4 text-[11px] text-[#4f7a62]"><li className="flex items-start gap-2"><Truck size={13} className="mt-0.5 shrink-0 text-[#0a5b31]" /> Envío garantizado a toda Bolivia en 24–48 horas, de lunes a sábado. Servicio de encomienda para el mismo día hasta las 5:00 p. m.</li><li className="flex items-start gap-2"><UserRound size={13} className="mt-0.5 shrink-0 text-[#0a5b31]" /> Asesoría personalizada 1 a 1 sin costo con tu distribuidor.</li><li className="flex items-start gap-2"><BadgeCheck size={13} className="mt-0.5 shrink-0 text-[#0a5b31]" /> Datos del producto sincronizados con el catálogo oficial.</li><li className="flex items-start gap-2"><Bike size={13} className="mt-0.5 shrink-0 text-[#0a5b31]" /> Delivery en Santa Cruz: contamos con delivery particular para que hagas tu pedido contra entrega. El costo del envío es aparte y depende de la distancia a tu zona y de si es hora pico.</li></ul>
         <a href={product.sourceUrl} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-1.5 text-[10px] font-semibold text-[#6a8777] hover:underline"><ExternalLink size={11} /> Ver en el catálogo oficial</a>
       </section>
     </div>

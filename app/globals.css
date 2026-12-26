@@ -59,3 +59,32 @@
 @media (prefers-reduced-motion: reduce) {
   .leaf-fall, .leaf-sway { animation: none; }
 }
+
+.confeti {
+  position: absolute;
+  top: -16px;
+  width: 8px;
+  height: 14px;
+  border-radius: 2px;
+  opacity: 0;
+  animation: confeti-caer linear infinite;
+}
+
+.celebracion {
+  animation: celebracion-entrar 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+@keyframes confeti-caer {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(105vh) rotate(720deg); opacity: 0.8; }
+}
+
+@keyframes celebracion-entrar {
+  from { transform: scale(0.6); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confeti { display: none; }
+  .celebracion { animation: none; }
+}

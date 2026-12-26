@@ -13,19 +13,13 @@ export function hash(s: string) {
 }
 
 export function groupCatalog(items: CatalogItem[]): CatalogGroup[] {
-  const map = new Map<string, CatalogGroup>()
-  for (const it of items) {
-    const g = map.get(it.name)
-    if (!g) {
-      map.set(it.name, { name: it.name, category: it.category, sku: it.sku, skus: [it.sku], slug: it.slug, price: it.price ?? 0, image: it.image, flavors: it.flavor ? [it.flavor] : [], size: it.size })
-    } else {
-      if (!g.skus.includes(it.sku)) g.skus.push(it.sku)
-      if (it.flavor && !g.flavors.includes(it.flavor)) g.flavors.push(it.flavor)
-      if (!g.price && it.price) g.price = it.price
-      if (!g.image && it.image) g.image = it.image
-    }
-  }
-  return [...map.values()]
+  const unicos = [...new Map(items.map((it) => [it.sku, it])).values()]
+  const veces = new Map<string, number>()
+  unicos.forEach((it) => veces.set(it.name, (veces.get(it.name) ?? 0) + 1))
+  return unicos.map((it) => ({
+    name: veces.get(it.name)! > 1 ? [it.name, it.flavor?.trim(), it.size].filter(Boolean).join(' · ') : it.name,
+    category: it.category, sku: it.sku, skus: [it.sku], slug: it.slug, price: it.price ?? 0, image: it.image, flavors: it.flavor ? [it.flavor] : [], size: it.size,
+  }))
 }
 
 const guardadoDe = (g: CatalogGroup, inventario: Map<string, ItemInventario>) => g.skus.map((sku) => inventario.get(sku)).find(Boolean)
@@ -56,7 +50,7 @@ export function mergeCatalog(current: Product[], groups: CatalogGroup[], inventa
     return { ...ex, category: g.category, sku: g.sku, skus: g.skus, slug: g.slug, image: g.image, flavors: g.flavors, size: g.size, price: g.price || ex.price }
   })
   const skusDelCatalogo = new Set(groups.flatMap((g) => g.skus))
-  const locales = current.filter((p) => p.origin === 'local')
+  const locales = current.filter((p) => p.origin === 'local' && !skusDelCatalogo.has(p.sku))
   const skusLocales = new Set(locales.map((p) => p.sku))
   const guardadosLocales = inventario.filter((i) => !skusDelCatalogo.has(i.sku) && !skusLocales.has(i.sku)).map(productoLocal)
   return [...locales, ...guardadosLocales, ...live]

@@ -1,6 +1,9 @@
+'use client'
+
 import Link from 'next/link'
-import { FlaskConical, Globe2, Play, Share2, ShieldCheck } from 'lucide-react'
+import { ClipboardCheck, FlaskConical, Globe2, Play, Share2, ShieldCheck } from 'lucide-react'
 import { ROUTES } from '@/config/routes'
+import { useAdvisor } from '@/hooks/use-advisor'
 
 const CATEGORY_LINKS = [
   { label: 'Fórmula 1 & Nutrición', id: 'potenciadores-de-proteina' },
@@ -15,6 +18,8 @@ const COLS = [
 ]
 
 export function StoreFooter() {
+  const contactAdvisor = useAdvisor()
+
   return <footer className="mt-16 border-t border-[#e5e5e5] bg-white px-4 pt-10 text-[#315c45] md:px-8">
     <div className="mx-auto grid max-w-[1400px] gap-10 md:grid-cols-[1.3fr_1fr_1fr_1fr]">
       <div>
@@ -27,7 +32,7 @@ export function StoreFooter() {
         <div className="mt-5 flex gap-2">{[Globe2, Share2, Play].map((Icon, i) => <span key={i} className="grid size-8 place-items-center rounded-full border border-[#e5e5e5] bg-white text-[#0a5b31]"><Icon size={14} /></span>)}</div>
       </div>
       <div><h3 className="text-[11px] font-bold uppercase tracking-widest text-[#0a5b31]">Categorías</h3><ul className="mt-4 space-y-2.5 text-xs">{CATEGORY_LINKS.map((c) => <li key={c.id}><Link href={`${ROUTES.tienda}?categoria=${c.id}`} className="hover:text-[#0a5b31] hover:underline">{c.label}</Link></li>)}</ul></div>
-      {COLS.map((c) => <div key={c.title}><h3 className="text-[11px] font-bold uppercase tracking-widest text-[#0a5b31]">{c.title}</h3><ul className="mt-4 space-y-2.5 text-xs">{c.links.map((l) => <li key={l}>{l}</li>)}</ul></div>)}
+      {COLS.map((c) => <div key={c.title}><h3 className="text-[11px] font-bold uppercase tracking-widest text-[#0a5b31]">{c.title}</h3><ul className="mt-4 space-y-2.5 text-xs">{c.links.map((l) => <li key={l}>{l}</li>)}</ul><button onClick={() => contactAdvisor('Hola, quisiera solicitar mi evaluación digital gratuita.')} className="mt-4 flex items-center gap-2 rounded-full bg-[#b3f03b] px-4 py-2.5 text-left text-xs font-bold text-[#0a5b31] transition hover:brightness-95"><ClipboardCheck size={15} className="shrink-0" /> Solicita tu evaluación digital GRATIS</button></div>)}
       <div><h3 className="text-[11px] font-bold uppercase tracking-widest text-[#0a5b31]">Calidad Certificada</h3><div className="mt-4 space-y-3">
         <div className="flex items-center gap-3 rounded-lg border border-[#e5e5e5] bg-white p-3 text-xs"><ShieldCheck size={18} className="text-[#0a5b31]" /><span><b className="block text-[#123a27]">Estándar Seed to Feed</b>Trazabilidad 100% pura</span></div>
         <div className="flex items-center gap-3 rounded-lg border border-[#e5e5e5] bg-white p-3 text-xs"><FlaskConical size={18} className="text-[#0a5b31]" /><span><b className="block text-[#123a27]">Ciencia Nutricional</b>Comité asesor global</span></div>
